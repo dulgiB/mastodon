@@ -17,6 +17,22 @@ module JsonLdHelper
     value.is_a?(Array) ? value.first : value
   end
 
+  # Some attributes we read can be either `xsd:string` or `rdf:langString`
+  # and will lead to different compacted forms depending on which they are.
+  # Furthermore, we don't unconditionally compact to our context, so we
+  # may also find non-compacted forms.
+  # This is the case of `summary`, `name` and `content` as defined in ActivityStreams.
+  def first_lang_string(json, name)
+    if json[name]
+      value = first_of_value(json[name])
+      return value if value.is_a?(String)
+
+      value['@value'] if value.is_a?(Hash)
+    elsif json["#{name}Map"]
+      json["#{name}Map"].values.first
+    end
+  end
+
   def uri_from_bearcap(str)
     if str&.start_with?('bear:')
       Addressable::URI.parse(str).query_values['u']
@@ -102,14 +118,14 @@ module JsonLdHelper
   end
 
   def canonicalize(json)
-    graph = RDF::Graph.new << JSON::LD::API.toRdf(json, documentLoader: method(:load_jsonld_context))
+    graph = RDF::Graph.new << JSON::LD::API.toRdf(json, documentLoader: method(:load_jsonld_context), safe: true)
     graph.dump(:normalize)
   end
 
-  def compact(json)
-    compacted = JSON::LD::API.compact(json.without('signature'), full_context, documentLoader: method(:load_jsonld_context))
-    compacted['signature'] = json['signature']
-    compacted
+  def compact(json, context = full_context)
+    JSON::LD::API.compact(json.without('signature'), context, documentLoader: method(:load_jsonld_context)).tap do |compacted|
+      compacted['signature'] = json['signature']
+    end
   end
 
   # Checks for unsupported JSON-LD features or too many nodes
@@ -134,6 +150,30 @@ module JsonLdHelper
     raise Mastodon::InvalidJsonLdError, 'has too many nodes' if budget < 0 # rubocop:disable Style/NumericPredicate
 
     budget
+  end
+
+  # Tests whether a compacted JSON-LD document can be read differently from
+  # another document standing for the very same RDF dataset, by code that
+  # reads the JSON tree rather than the dataset.
+  #
+  # @param json [Hash] A document compacted against our context
+  # @return [Boolean]
+  def ambiguous_jsonld_structure?(json, described_ids = Set.new, known_term: false)
+    case json
+    when Array
+      json.any? { |value| ambiguous_jsonld_structure?(value, described_ids, known_term: known_term) }
+    when Hash
+      return known_term && (json.keys - %w(@value @language)).any? if json.key?('@value')
+
+      id      = json['id'] || json['@id']
+      members = json.except('id', '@id', '@context')
+      return true if id.is_a?(String) && members.present? && !described_ids.add?(id)
+
+      # Keys of a document compacted against our context are either our terms, or contain a colon
+      members.any? { |key, value| ambiguous_jsonld_structure?(value, described_ids, known_term: !key.start_with?('@') && key.exclude?(':')) }
+    else
+      false
+    end
   end
 
   def unsupported_jsonld_features?(json)
@@ -241,7 +281,7 @@ module JsonLdHelper
   # If an error is raised, it contains the response and can be captured for handling like
   #
   #     begin
-  #       fetch_resource_without_id_validation(uri, raise_on_error: all)
+  #       fetch_resource_without_id_validation(uri, raise_on_error: :all)
   #     rescue Mastodon::UnexpectedResponseError => e
   #       e.response
   #     end
