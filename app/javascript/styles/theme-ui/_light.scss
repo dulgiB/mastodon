@@ -21,11 +21,14 @@
   --color-mention: var(--color-bg-brand-base);
 }
 
-// The compositional pane's footer sits directly over the wallpaper photo (no
+// The navigation panel's footer sits directly over the wallpaper photo (no
 // opaque panel behind it here) and --color-text-secondary is dark in the
-// light bundle -- illegible against the photo's darker regions. Force it
+// light scheme -- illegible against the photo's darker regions. Force it
 // white instead of touching the photo itself.
-[data-color-scheme='light'] .columns-area__panels__pane--compositional footer,
-[data-color-scheme='light'] .columns-area__panels__pane--compositional footer a {
-  color: #fff;
+[data-color-scheme='light'] ._feat_navigation_panel__root[data-mode='static'] {
+  ._feat_navigation_panel__footer,
+  ._feat_navigation_panel__footer a {
+    color: #fff;
+    text-shadow: 0 0 4px rgb(0 0 0 / 60%);
+  }
 }
