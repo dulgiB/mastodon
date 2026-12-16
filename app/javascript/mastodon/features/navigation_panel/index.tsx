@@ -13,13 +13,11 @@ import {
   BellIcon,
   ChatCircleDotsIcon,
   HeartIcon,
-  CirclesFourIcon,
   GearIcon,
 } from '@phosphor-icons/react';
 
 import { Callout } from '@/mastodon/components/callout/redesign';
 import { FOCUS_TARGET } from '@/mastodon/components/navigation_focus_target';
-import { useAccount } from '@/mastodon/hooks/useAccount';
 import { useScrollSensor } from '@/mastodon/hooks/useScrollSensor';
 import { useIdentity } from '@/mastodon/identity_context';
 import { disabledAccountId, trendsEnabled } from '@/mastodon/initial_state';
@@ -101,8 +99,7 @@ const ExpandedNavigationPanel: React.FC<NavigationPanelProps> = ({
   withRightColumn = false,
 }) => {
   const intl = useIntl();
-  const { signedIn, permissions, accountId } = useIdentity();
-  const account = useAccount(accountId);
+  const { signedIn, permissions } = useIdentity();
 
   const isManager = canManageReports(permissions);
   const isAdmin = canViewAdminDashboard(permissions);
@@ -219,17 +216,6 @@ const ExpandedNavigationPanel: React.FC<NavigationPanelProps> = ({
                   />
                 </NavigationLink>
                 {savedPostsLink}
-                {account && (
-                  <NavigationLink
-                    to={`/@${account.acct}/collections`}
-                    icon={CirclesFourIcon}
-                  >
-                    <FormattedMessage
-                      id='navigation_bar.collections'
-                      defaultMessage='Collections'
-                    />
-                  </NavigationLink>
-                )}
                 {archiveLink}
 
                 <NavigationLink
