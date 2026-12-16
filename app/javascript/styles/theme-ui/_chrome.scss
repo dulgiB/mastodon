@@ -16,99 +16,62 @@ body.layout-multiple-columns {
   color: var(--color-fg);
 }
 
-// Wordmark. Upstream's bird-ui/components/_logo.scss puts the small mark in a fixed
-// 50x50 box; the sidebar here carries the full wordmark across the column
-// instead. `contain` plus the wordmark's own aspect-ratio is what makes it
-// span the width -- see --theme-wordmark-aspect-ratio.
+// Wordmark. Bird UI paints the small --logo mark in a 50x50 box on the
+// navigation header's lockup link (bird-ui/components/_navigation.scss) and
+// keeps the server name in it for screen readers only. The sidebar here
+// carries the full wordmark across the column instead: `contain` plus the
+// wordmark's own aspect-ratio is what makes it span the width -- see
+// --theme-wordmark-aspect-ratio. --theme-wordmark-width leaves slack between
+// the box and the panel, so the mark is centred as the panel's masthead.
 
-// --theme-wordmark-width leaves slack between the box and the panel, so the
-// box is centred in it rather than pinned to the panel's left padding: the
-// mark is the panel's masthead, not an item on the nav links' left axis.
-.layout-single-column,
-.layout-multiple-columns {
-  .column-link.column-link--logo {
-    aspect-ratio: var(--theme-wordmark-aspect-ratio);
-    background-clip: content-box;
-    background-image: var(--theme-wordmark);
-    background-position: 0 50%;
-    background-repeat: no-repeat;
-    background-size: contain;
-    height: auto;
-    margin-inline: auto;
-    max-width: var(--theme-wordmark-width);
-    padding: 0;
-    width: 100%;
-  }
-
-  // WordmarkLogo (components/logo.tsx) renders an <img>, not an <svg> --
-  // upstream only hides the svg (bird-ui/components/_panel-order.scss), so
-  // the inline wordmark stayed visible and painted a second, offset copy over
-  // the background one above.
-  .column-link.column-link--logo img {
-    display: none;
-  }
+// The mobile bottom bar reuses the same link with a class of its own; it has
+// room for the square mark only, so it keeps Bird UI's.
+._feat_navigation_panel_header__lockupLink:not(
+    ._feat_navigation_panel_mobile_nav__logoLockup
+  ) {
+  aspect-ratio: var(--theme-wordmark-aspect-ratio);
+  background: var(--theme-wordmark) 50% 50% / contain no-repeat;
+  height: auto;
+  margin-inline: auto;
+  max-width: var(--theme-wordmark-width);
+  width: 100%;
 }
 
-// Between the in-between and desktop breakpoints there is not enough column
-// width for the full-width wordmark, so pin it to the bar's height instead.
-@media (width >= 889px) and (width <= 1174px) {
-  .layout-single-column,
-  .layout-multiple-columns {
-    .column-link.column-link--logo {
-      aspect-ratio: auto;
-      background-size: auto 50px;
-      height: 50px;
-      width: 230px;
-    }
-  }
+._feat_navigation_panel_header__logoLockupWrapper {
+  padding-inline-start: 0;
 }
 
-// On mobile the wordmark does not fit at all; fall back to the square mark,
-// which is what upstream's box was sized for, and drop the centring with it.
-@media screen and (width <= 889px) {
-  .layout-single-column,
-  .layout-multiple-columns {
-    .column-link.column-link--logo {
-      aspect-ratio: auto;
-      background-image: var(--logo);
-      background-position: 50%;
-      background-size: auto 50px;
-      height: 50px;
-      margin-inline: 0;
-      width: 50px;
-    }
-  }
+// The navigation panel paints its sticky header and its footer in an opaque
+// --navigation-background-color, two solid blocks over the wallpaper. The
+// static sidebar floats on the wallpaper like the rest of the page; the
+// mobile slide-out menu keeps its own fill.
+._feat_navigation_panel__root[data-mode='static'] {
+  --navigation-background-color: transparent;
 }
 
-// Core hides the panel wordmark below $no-gap-breakpoint (components.scss)
-// since the old persistent header is gone; this theme still wants it at the
-// top of the mobile slide-out menu.
-@media screen and (width <= 759px) {
-  .layout-single-column .navigation-panel__logo {
-    display: block;
-  }
+// The card the timeline floats in: the main column, tinted rather than
+// opaque so the wallpaper shows through it.
+._comp_columns_area__main {
+  background: var(--theme-column-tint);
+}
+
+// The column header sticks over the scrolling posts, so it needs more body
+// than the card; frosted rather than solid keeps it part of the same glass.
+._comp_column_header__root {
+  backdrop-filter: blur(16px);
+  background: color-mix(in oklab, var(--color-bg-primary) 70%, transparent);
+}
+
+._comp_column_header__layout {
+  background: transparent;
+}
+
+.dismissable-banner {
+  background: color-mix(in oklab, var(--color-bg-primary) 60%, transparent);
 }
 
 .layout-single-column,
 .layout-multiple-columns {
-  // .columns-area__panels__main carries an opaque --color-bg-primary
-  // background of its own (components.scss), but the actual tinted card is
-  // one of its child divs (below) -- this parent is only ever meant to be a
-  // transparent frame that lets the wallpaper show through around it.
-  // Unconditional, not just at the desktop breakpoint: below 1175px this
-  // parent still carries that opaque background, so the child's translucent
-  // tint would sit on solid --color-bg-primary instead of the wallpaper,
-  // reading as flat grey instead of frosted glass.
-  .columns-area__panels__main {
-    background: transparent;
-  }
-
-  // The card itself. Upstream gives this child its side borders
-  // (bird-ui/components/_status.scss); the tint is what makes it read as glass.
-  .columns-area__panels__main > div {
-    background-color: var(--theme-column-tint);
-  }
-
   // Upstream uses --color-dark here, an opaque solid (brand-dark in the dark
   // bundle, near-white in the light one) that does not match this theme's
   // translucent card surfaces -- it paints a flat block over the wallpaper.

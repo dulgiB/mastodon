@@ -81,3 +81,12 @@
   // Shared left axis for the navigation panel -- see _chrome.scss.
   --theme-nav-inset: 22px;
 }
+
+// Bird UI 5 sets its own --font-body and --font-heading on :root
+// (bird-ui/variables/_index.scss), after core's html rule in basics.scss, so
+// the fork's self-hosted family never reached the page. Put it back, except
+// where the user picked the system font.
+:root:not(.system-font) {
+  --font-body: 'Noto Shade Xetead', 'Asta Sans Xetead', sans-serif;
+  --font-heading: 'Noto Shade Xetead', 'Asta Sans Xetead', sans-serif;
+}

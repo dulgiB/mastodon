@@ -23,7 +23,6 @@
   --base-color-bg-accent: var(--color-indigo-700);
   --base-color-fg-accent: var(--color-indigo-300);
   --base-color-fg-on-accent: #fff;
-
   --color-bg-primary: var(--base-color-bg);
   --color-text-primary: var(--base-color-fg);
   --color-text-secondary: color-mix(
@@ -36,7 +35,6 @@
   // Backs the card and inset surfaces, so it has to read as a lift off
   // --color-bg-primary without going light.
   --color-bg-secondary: #1a1a7a;
-
   --color-text-on-brand-base: var(--base-color-fg-on-accent);
   --color-text-brand-soft: var(--color-indigo-300);
   --color-text-status-links: var(--color-indigo-300);

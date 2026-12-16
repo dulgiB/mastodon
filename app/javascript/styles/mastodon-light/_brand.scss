@@ -37,7 +37,6 @@
   // The brand base is light enough that white text on it fails contrast; use
   // the dark text color instead of darkening the brand.
   --base-color-fg-on-accent: var(--base-color-fg);
-
   --color-bg-primary: var(--base-color-bg);
   --color-text-primary: var(--base-color-fg);
   --color-text-secondary: color-mix(
@@ -54,7 +53,6 @@
     var(--color-bg-primary),
     var(--color-text-primary) 8%
   );
-
   --color-text-on-brand-base: var(--base-color-fg-on-accent);
   --color-text-brand-soft: var(--color-indigo-800);
   --color-text-status-links: var(--color-indigo-800);
