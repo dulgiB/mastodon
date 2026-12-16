@@ -69,8 +69,14 @@ const messages = defineMessages({
   },
 });
 
-export const StatusPage: React.FC = () => {
-  const { statusId } = useParams<{ acct: string; statusId: string }>();
+export const StatusPage: React.FC<{
+  /** Overrides the route's post, for a thread shown outside its own page. */
+  params?: { statusId: string };
+  /** Renders only the thread, without the column, header or page title. */
+  embedded?: boolean;
+}> = ({ params, embedded = false }) => {
+  const routeParams = useParams<{ acct: string; statusId: string }>();
+  const statusId = params?.statusId ?? routeParams.statusId;
   const { multiColumn } = useColumnsContext();
   const intl = useIntl();
   const dispatch = useAppDispatch();
@@ -147,6 +153,10 @@ export const StatusPage: React.FC = () => {
     );
   }, [dispatch, statusId]);
 
+  if (embedded && !hasStatus) {
+    return isLoading ? <LoadingIndicator /> : null;
+  }
+
   if (!hasStatus && isLoading) {
     return (
       <Column>
@@ -196,6 +206,67 @@ export const StatusPage: React.FC = () => {
         attachmentCount: status.media_attachments.length,
       });
 
+  const thread = (
+    <>
+      {
+        // Length needs to be greater than 1, as ancestorIds includes the current root ID.
+        ancestorIds.length > 1 && (
+          <div className={classNames(classes.thread, 'item-list')}>
+            <StatusRelativeList statusIds={ancestorIds} rootId={statusId} />
+          </div>
+        )
+      }
+
+      <NavigationFocusTarget
+        scrollIntoViewOnFocus
+        key={statusId}
+        as='div'
+        focusTargetName={FOCUS_TARGET.POST}
+        className={classNames('item-list', classes.mainStatus)}
+        tabIndex={0}
+        ref={mainStatusRef}
+        onAfterFocus={onAfterNavigationFocus}
+        aria-label={screenReaderText}
+      >
+        <Status id={statusId} contextType='detailed' />
+      </NavigationFocusTarget>
+
+      {descendantIds.length > 0 && (
+        <div className={classNames(classes.thread, 'item-list')}>
+          <StatusRelativeList
+            statusIds={descendantIds}
+            rootId={statusId}
+            highlightIds={newReplyIds}
+          />
+        </div>
+      )}
+
+      <div className={classes.threadEnd}>
+        {descendantIds.length > 0 ? (
+          <FormattedMessage
+            id='status.thread_end'
+            defaultMessage='You’ve reached the end of the conversation.'
+          />
+        ) : (
+          <FormattedMessage
+            id='status.thread_none'
+            defaultMessage='Nothing else has been added to the conversation yet.'
+          />
+        )}
+      </div>
+
+      <RefreshController
+        isLocal={isLocal}
+        statusId={status.id}
+        statusCreatedAt={status.created_at}
+      />
+    </>
+  );
+
+  if (embedded) {
+    return thread;
+  }
+
   return (
     <Column
       bindToDocument={!multiColumn}
@@ -242,60 +313,7 @@ export const StatusPage: React.FC = () => {
       />
 
       <ScrollContainer scrollKey='thread'>
-        <Scrollable className={classNames({ fullscreen })}>
-          {
-            // Length needs to be greater than 1, as ancestorIds includes the current root ID.
-            ancestorIds.length > 1 && (
-              <div className={classNames(classes.thread, 'item-list')}>
-                <StatusRelativeList statusIds={ancestorIds} rootId={statusId} />
-              </div>
-            )
-          }
-
-          <NavigationFocusTarget
-            scrollIntoViewOnFocus
-            key={statusId}
-            as='div'
-            focusTargetName={FOCUS_TARGET.POST}
-            className={classNames('item-list', classes.mainStatus)}
-            tabIndex={0}
-            ref={mainStatusRef}
-            onAfterFocus={onAfterNavigationFocus}
-            aria-label={screenReaderText}
-          >
-            <Status id={statusId} contextType='detailed' />
-          </NavigationFocusTarget>
-
-          {descendantIds.length > 0 && (
-            <div className={classNames(classes.thread, 'item-list')}>
-              <StatusRelativeList
-                statusIds={descendantIds}
-                rootId={statusId}
-                highlightIds={newReplyIds}
-              />
-            </div>
-          )}
-
-          <div className={classes.threadEnd}>
-            {descendantIds.length > 0 ? (
-              <FormattedMessage
-                id='status.thread_end'
-                defaultMessage='You’ve reached the end of the conversation.'
-              />
-            ) : (
-              <FormattedMessage
-                id='status.thread_none'
-                defaultMessage='Nothing else has been added to the conversation yet.'
-              />
-            )}
-          </div>
-
-          <RefreshController
-            isLocal={isLocal}
-            statusId={status.id}
-            statusCreatedAt={status.created_at}
-          />
-        </Scrollable>
+        <Scrollable className={classNames({ fullscreen })}>{thread}</Scrollable>
       </ScrollContainer>
 
       <Helmet>

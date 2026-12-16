@@ -26,10 +26,7 @@ import { invokeVirtualIosKeyboard } from '@/mastodon/utils/invoke_virtual_ios_ke
 import { CollapsedNavigationPanel } from './collapsed';
 import { FooterLinks } from './footer_links';
 import { NavigationHeader } from './header';
-import {
-  useFollowRequestsCount,
-  usePublicFeedsLink,
-} from './hooks';
+import { useFollowRequestsCount, usePublicFeedsLink } from './hooks';
 import { DisabledAccountBanner, LoggedOutInfo } from './logged_out_info';
 import { NavigationLink } from './navigation_link';
 import classes from './styles.module.scss';

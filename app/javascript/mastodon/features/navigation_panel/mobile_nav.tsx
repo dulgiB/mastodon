@@ -94,7 +94,9 @@ export const MobileNavigation: React.FC = () => {
               <Menu>
                 <MenuTrigger
                   as={AccountButton}
-                  badgeCount={followRequestsCount + (hasUnreadElsewhere ? 1 : 0)}
+                  badgeCount={
+                    followRequestsCount + (hasUnreadElsewhere ? 1 : 0)
+                  }
                   badgeType='dot'
                 >
                   <FormattedMessage

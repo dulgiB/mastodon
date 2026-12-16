@@ -30,9 +30,7 @@ import { getNavigationSkipLinkId } from '../ui/components/skip_links';
 
 import { handleSearchLinkClick } from '.';
 import classes from './collapsed.module.scss';
-import {
-  useFollowRequestsCount,
-} from './hooks';
+import { useFollowRequestsCount } from './hooks';
 import {
   MiniAccountLink,
   MiniHomeLink,
@@ -50,7 +48,6 @@ const messages = defineMessages({
       'Label for the main navigation; should not contain the word "navigation".',
   },
 });
-
 
 export const CollapsedNavigationPanel: React.FC<{
   multiColumn?: boolean;
@@ -157,7 +154,13 @@ export const CollapsedNavigationPanel: React.FC<{
             />
           </MiniNavigationLink>
         </li>
-        <li className={hasFollowRequests || !(isManager || isAdmin) ? '' : classes.itemWithBottomBorder}>
+        <li
+          className={
+            hasFollowRequests || !(isManager || isAdmin)
+              ? ''
+              : classes.itemWithBottomBorder
+          }
+        >
           <MiniNavigationLink
             to='/bookmarks'
             icon={BookmarkSimpleIcon}
@@ -170,7 +173,9 @@ export const CollapsedNavigationPanel: React.FC<{
           </MiniNavigationLink>
         </li>
         {hasFollowRequests && (
-          <li className={isManager || isAdmin ? classes.itemWithBottomBorder : ''}>
+          <li
+            className={isManager || isAdmin ? classes.itemWithBottomBorder : ''}
+          >
             <MiniNavigationLink
               to='/follow_requests'
               icon={UserPlusIcon}

@@ -164,7 +164,6 @@ const ComposeVisibilityMenu: React.FC = () => {
             defaultMessage='Followers (+ mentions)'
           />
         </MenuItemRadio>
-
       </MenuItemGroup>
 
       <MenuItemDivider />
