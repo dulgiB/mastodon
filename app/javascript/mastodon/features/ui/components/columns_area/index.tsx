@@ -5,6 +5,7 @@ import classNames from 'classnames';
 import { Search } from '@/mastodon/components/search';
 import { ComposeButton } from '@/mastodon/features/compose/trigger';
 import { NavigationPanel } from '@/mastodon/features/navigation_panel';
+import { FooterLinks } from '@/mastodon/features/navigation_panel/footer_links';
 import { MobileNavigation } from '@/mastodon/features/navigation_panel/mobile_nav';
 import { useScrollSensor } from '@/mastodon/hooks/useScrollSensor';
 import { useStorageState } from '@/mastodon/hooks/useStorage';
@@ -24,6 +25,8 @@ export const ColumnsArea: React.FC<{
   ref?: React.Ref<HTMLDivElement>;
 }> = ({ children, minimalShell, singleColumn, ref }) => {
   const isMobile = useBreakpoint('openable');
+  const isBelowRightColumn = useBreakpoint('rightColumn');
+  const withRightColumn = !isMobile && !isBelowRightColumn;
 
   const { accountId } = useIdentity();
   const shouldFocusToggleButtonRef = useRef(false);
@@ -64,17 +67,22 @@ export const ColumnsArea: React.FC<{
             collapsed={isSidebarCollapsed}
             onToggleCollapsed={toggleIsCollapsed}
             shouldFocusToggleButtonRef={shouldFocusToggleButtonRef}
+            withRightColumn={withRightColumn}
           />
         </div>
         {isMobile ? <MobileNavigation /> : <ComposeButton />}
 
         <main className={classes.main}>{children}</main>
 
-        {/* Whippy Edition: a search field in the right-hand column, as in
-            the 4.x layout, where it is in sight on every page. */}
-        {!isMobile && (
+        {/* Whippy Edition: the search field and the server links in a
+            right-hand column, as in the 4.x layout. On narrower screens they
+            go back into the sidebar. */}
+        {withRightColumn && (
           <aside className={classes.sidebar}>
             <Search singleColumn context='sidebar' />
+            <footer className={classes.sidebarFooter}>
+              <FooterLinks />
+            </footer>
           </aside>
         )}
       </div>

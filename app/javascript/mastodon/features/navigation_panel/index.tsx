@@ -12,10 +12,14 @@ import {
   HouseIcon,
   BellIcon,
   ChatCircleDotsIcon,
+  HeartIcon,
+  CirclesFourIcon,
+  GearIcon,
 } from '@phosphor-icons/react';
 
 import { Callout } from '@/mastodon/components/callout/redesign';
 import { FOCUS_TARGET } from '@/mastodon/components/navigation_focus_target';
+import { useAccount } from '@/mastodon/hooks/useAccount';
 import { useScrollSensor } from '@/mastodon/hooks/useScrollSensor';
 import { useIdentity } from '@/mastodon/identity_context';
 import { disabledAccountId, trendsEnabled } from '@/mastodon/initial_state';
@@ -36,6 +40,7 @@ import {
 } from './hooks';
 import { DisabledAccountBanner, LoggedOutInfo } from './logged_out_info';
 import { NavigationLink } from './navigation_link';
+import { SidebarMoreLink } from './sidebar_account';
 import classes from './styles.module.scss';
 
 const messages = defineMessages({
@@ -58,6 +63,11 @@ interface NavigationPanelProps {
   collapsed?: boolean;
   onToggleCollapsed?: () => void;
   shouldFocusToggleButtonRef?: React.RefObject<boolean>;
+  /**
+   * Whippy Edition: the search field and the server links are shown in a
+   * column on the right instead, so the sidebar leaves them out.
+   */
+  withRightColumn?: boolean;
 }
 
 export const NavigationPanel: React.FC<NavigationPanelProps> = (props) => {
@@ -88,9 +98,11 @@ const ExpandedNavigationPanel: React.FC<NavigationPanelProps> = ({
   multiColumn,
   onToggleCollapsed,
   shouldFocusToggleButtonRef,
+  withRightColumn = false,
 }) => {
   const intl = useIntl();
-  const { signedIn, permissions } = useIdentity();
+  const { signedIn, permissions, accountId } = useIdentity();
+  const account = useAccount(accountId);
 
   const isManager = canManageReports(permissions);
   const isAdmin = canViewAdminDashboard(permissions);
@@ -111,6 +123,34 @@ const ExpandedNavigationPanel: React.FC<NavigationPanelProps> = ({
       <FormattedMessage id='tabs_bar.explore' defaultMessage='Explore' />
     </NavigationLink>
   ) : null;
+
+  const archiveLink = (
+    <NavigationLink to='/archive' icon={ArchiveIcon}>
+      <FormattedMessage id='navigation_bar.archive' defaultMessage='Archive' />
+    </NavigationLink>
+  );
+
+  const savedPostsLink = (
+    <NavigationLink to='/bookmarks' icon={BookmarkSimpleIcon}>
+      <FormattedMessage
+        id='navigation_bar.saved_posts'
+        defaultMessage='Saved Posts'
+      />
+    </NavigationLink>
+  );
+
+  const followRequestsLink = followRequestsCount > 0 && (
+    <NavigationLink
+      to='/follow_requests'
+      icon={UserPlusIcon}
+      badgeCount={followRequestsCount}
+    >
+      <FormattedMessage
+        id='navigation_bar.follow_requests'
+        defaultMessage='Follow Requests'
+      />
+    </NavigationLink>
+  );
 
   const publicFeedsLink = usePublicFeedsLink();
   const publicFeeds = publicFeedsLink && (
@@ -138,16 +178,17 @@ const ExpandedNavigationPanel: React.FC<NavigationPanelProps> = ({
         onToggleCollapsed={onToggleCollapsed}
         shouldFocusToggleButtonRef={shouldFocusToggleButtonRef}
         mode={mode}
+        showSearch={!withRightColumn}
       />
       {signedIn && (
         <>
           {transientSingleColumn && <TransientSingleColumnCallout />}
           <ul className={classes.list}>
-            {/* Whippy Edition: the places people check most are full menu
-                items here rather than icons in the row above, which keeps
-                only search and the account menu. The mobile bottom bar
-                already carries them, so the slide-out menu leaves them out. */}
-            {mode === 'static' && (
+            {/* Whippy Edition: the sidebar is laid out as in 4.x, with every
+                place as a full menu item rather than icons and an account
+                menu. The mobile bottom bar and its own account menu already
+                carry most of them, so the slide-out menu keeps its short list. */}
+            {mode === 'static' ? (
               <>
                 <NavigationLink to='/home' icon={HouseIcon}>
                   <FormattedMessage id='tabs_bar.home' defaultMessage='Home' />
@@ -169,32 +210,48 @@ const ExpandedNavigationPanel: React.FC<NavigationPanelProps> = ({
                     description='Message refers to a direct message. For languages where this is confusing, "chat" or "direct message" can be used.'
                   />
                 </NavigationLink>
+                {followRequestsLink}
+
+                <NavigationLink withDivider to='/favourites' icon={HeartIcon}>
+                  <FormattedMessage
+                    id='navigation_bar.liked_posts'
+                    defaultMessage='Liked Posts'
+                  />
+                </NavigationLink>
+                {savedPostsLink}
+                {account && (
+                  <NavigationLink
+                    to={`/@${account.acct}/collections`}
+                    icon={CirclesFourIcon}
+                  >
+                    <FormattedMessage
+                      id='navigation_bar.collections'
+                      defaultMessage='Collections'
+                    />
+                  </NavigationLink>
+                )}
+                {archiveLink}
+
+                <NavigationLink
+                  withDivider
+                  as='a'
+                  href='/settings/preferences'
+                  icon={GearIcon}
+                >
+                  <FormattedMessage
+                    id='tabs_bar.settings'
+                    defaultMessage='Settings'
+                  />
+                </NavigationLink>
+                <SidebarMoreLink />
               </>
-            )}
-            {/* Whippy Edition: no trending or live feeds; episodes live in the archive */}
-            <NavigationLink to='/archive' icon={ArchiveIcon}>
-              <FormattedMessage
-                id='navigation_bar.archive'
-                defaultMessage='Archive'
-              />
-            </NavigationLink>
-            <NavigationLink to='/bookmarks' icon={BookmarkSimpleIcon}>
-              <FormattedMessage
-                id='navigation_bar.saved_posts'
-                defaultMessage='Saved Posts'
-              />
-            </NavigationLink>
-            {followRequestsCount > 0 && (
-              <NavigationLink
-                to='/follow_requests'
-                icon={UserPlusIcon}
-                badgeCount={followRequestsCount}
-              >
-                <FormattedMessage
-                  id='navigation_bar.follow_requests'
-                  defaultMessage='Follow Requests'
-                />
-              </NavigationLink>
+            ) : (
+              <>
+                {/* Whippy Edition: no trending or live feeds; episodes live in the archive */}
+                {archiveLink}
+                {savedPostsLink}
+                {followRequestsLink}
+              </>
             )}
 
             {isManager && (
@@ -226,9 +283,11 @@ const ExpandedNavigationPanel: React.FC<NavigationPanelProps> = ({
             )}
           </ul>
 
-          <footer className={classes.footer}>
-            <FooterLinks multiColumn={multiColumn} />
-          </footer>
+          {!withRightColumn && (
+            <footer className={classes.footer}>
+              <FooterLinks multiColumn={multiColumn} />
+            </footer>
+          )}
         </>
       )}
       {!signedIn && (
@@ -260,9 +319,11 @@ const ExpandedNavigationPanel: React.FC<NavigationPanelProps> = ({
           <div className={classes.loggedOutContent}>
             {disabledAccountId ? <DisabledAccountBanner /> : <LoggedOutInfo />}
           </div>
-          <footer className={classes.footer}>
-            <FooterLinks multiColumn={multiColumn} />
-          </footer>
+          {!withRightColumn && (
+            <footer className={classes.footer}>
+              <FooterLinks multiColumn={multiColumn} />
+            </footer>
+          )}
         </>
       )}
       <div
