@@ -3,6 +3,7 @@
 .container-alt {
   width: 700px;
   margin: 0 auto;
+  flex-grow: 1;
 
   @media screen and (width <= 740px) {
     width: 100%;
@@ -39,22 +40,12 @@
 
   .logo {
     height: 42px;
-    margin-inline-end: 10px;
+    padding: var(--space-3) var(--space-4);
+    vertical-align: middle; // Removes extra spacing below image
   }
-}
 
-.compose-standalone {
-  .compose-form {
-    width: 400px;
-    margin: 0 auto;
-    padding: 10px 0;
-    padding-bottom: 20px;
-    box-sizing: border-box;
-
-    @media screen and (width <= 400px) {
-      width: 100%;
-      padding: 20px;
-    }
+  a:focus-visible {
+    outline: var(--outline-focus-default);
   }
 }
 
@@ -154,7 +145,7 @@
 
     a {
       color: var(--color-text-brand);
-      font-weight: 500;
+      font-weight: bold;
       text-decoration: none;
 
       &:hover,

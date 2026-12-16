@@ -1,18 +1,13 @@
-// Whippy Edition "mastodon-light" brand palette: overrides the shared
-// --color-indigo-* palette swatches (every brand token resolves through
-// var(--color-indigo-*)) and forces light tokens regardless of
-// [data-color-scheme], since this theme is its own compiled bundle rather
-// than a runtime light/dark switch.
+// Whippy Edition light brand palette.
 
-@use '../mastodon/tokens/theme/light';
-@use '../mastodon/tokens/theme/utils';
+// Mastodon 5 derives every brand token from a handful of --base-color-*
+// values, and Bird UI 5 pins those to its own hex colours behind a doubled
+// :root (bird-ui/variables/_index.scss). The tripled :root here outranks it,
+// so the light scheme takes this palette; the dark scheme keeps Bird UI's.
 
-[data-color-scheme='dark'],
-[data-color-scheme='light'],
-html:not([data-color-scheme]) {
-  @include light.tokens;
-  @include utils.invert-on-light;
-
+// The --color-indigo-* swatches are swapped as well, for the few core rules
+// that still name a swatch directly instead of going through a token.
+:root:root:root[data-color-scheme='light'] {
   --color-indigo-50: #fdf1f4;
   --color-indigo-100: #fbe0e7;
   --color-indigo-200: #f6c2d1;
@@ -24,4 +19,10 @@ html:not([data-color-scheme]) {
   --color-indigo-800: #7e1c39;
   --color-indigo-900: #611a32;
   --color-indigo-950: #36091a;
+
+  --base-color-bg-accent: var(--color-indigo-600);
+  --base-color-fg-accent: var(--color-indigo-700);
+  --color-bg-brand-base-hover: var(--color-indigo-700);
+  --color-bg-brand-soft: color-mix(in oklab, var(--color-indigo-600) 15%, transparent);
+  --color-text-brand-on-inverted: var(--color-indigo-600);
 }
