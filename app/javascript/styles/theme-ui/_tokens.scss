@@ -90,3 +90,11 @@
   --font-body: 'Noto Shade Xetead', 'Asta Sans Xetead', sans-serif;
   --font-heading: 'Noto Shade Xetead', 'Asta Sans Xetead', sans-serif;
 }
+
+// Mastodon 5 made avatars round (--avatar-border-radius: var(--radius-round)
+// in basics.scss). This theme keeps the rounded square avatars had through
+// 4.x; the rules in _chrome.scss that undo Bird UI's 50% circles take their
+// radius from this variable too.
+:root:root {
+  --avatar-border-radius: 8px;
+}
