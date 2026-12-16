@@ -1,0 +1,119 @@
+---
+# Whippy Edition: Korean for strings Mastodon 5.0 added that Crowdin has not
+# translated yet. Upstream ko.yml stays untouched so that the next version
+# merges cleanly; once upstream carries a key, drop it from here.
+ko:
+  accounts:
+    api_errors:
+      2fa_required: 2단계 인증을 설정해야 이 계정을 사용할 수 있습니다
+      account_deleted: 계정이 삭제되었습니다
+      account_suspended: 계정이 정지되었습니다
+      login_disabled: 계정이 비활성화되어 있습니다
+      memorial: 추모 계정으로 전환된 계정입니다
+      pending_approval: 계정이 운영진의 승인을 기다리고 있습니다
+      pending_confirmation: 이메일 주소가 아직 확인되지 않았습니다
+  auth:
+    setup:
+      correct_email: 주소 고치기
+      email_settings_hint_wait_html: 가입 신청을 검토하고 있습니다. 곧 %{email}(으)로 메일이 갑니다. 메일의 링크를 누르면 마스토돈을 쓸 수 있어요.
+      title_wait: 받은편지함을 확인해 주세요
+      wrong_email: 이메일 주소가 틀렸나요?
+      wrong_email_below_hint_html: 아래에서 이메일 주소를 고칠 수 있습니다.
+  color_theme:
+    cyan: 청록
+    indigo: 남색
+    lime: 라임
+    orange: 주황
+    pink: 분홍
+  deletes:
+    confirm_username: 사용자명 확인
+    confirm_username_hint_html: 삭제할 계정을 확인하려면 <code>%{username}</code>을(를) 입력하세요
+    title: "%{acct} 계정 삭제"
+  disputes:
+    strikes:
+      appeal_handled_by: 이의 제기 처리자
+  edit_profile:
+    privacy_redesign_body: 팔로우와 팔로워 공개 여부는 이제 프로필에서 바로 정합니다.
+  errors:
+    go_home: 홈으로
+  imports:
+    errors:
+      no_data: 이 파일에는 선택한 가져오기 유형에 맞는 데이터가 없습니다
+      over_rows_processing_limit:
+        other: "%{count}줄을 넘습니다"
+      status_not_found_warning: 일부 필터가 이 서버에 없는 게시물을 숨기고 있습니다. 그 게시물을 나중에 서버가 알게 되어도 자동으로 걸러지지 않습니다.
+    overwrite_preambles:
+      custom_filters_html:
+        other: "<strong>필터를</strong> <strong>%{filename}</strong>의 내용으로 <strong>대체</strong>합니다. 최대 <strong>%{count}개의 필터</strong>가 새로 추가됩니다."
+  migrations:
+    on_cooldown:
+      other: 최근에 계정을 이전했습니다. %{count}일 뒤에 다시 사용할 수 있습니다.
+  notifications:
+    moderation_emails: 중재 이메일 알림
+  otp_authentication:
+    delete: 삭제
+    delete_confirmation: 2단계 인증 수단에서 인증 앱을 삭제할까요?
+  privacy:
+    relays_hint_html: 미리 설정된 릴레이에 참여해 공개 게시물을 연합우주의 더 많은 사람에게 퍼뜨릴 수도 있습니다.
+    view_relays: 릴레이 관리
+  relay_preferences:
+    explanation_html: "%{domain}에 연결할 수 있는 릴레이입니다. <strong>릴레이를 쓰면 공개 게시물이 더 많은 사람에게 닿을 수 있습니다.</strong> 릴레이에 참여하면 <strong>공개</strong> 게시물이 릴레이로 전달되고, 릴레이가 다시 퍼뜨릴 수 있습니다. 다른 공개 범위의 게시물은 릴레이로 보내지 않습니다."
+    opt_in: 공유 참여
+    relay: 릴레이
+    title: 릴레이 설정
+  scheduled_statuses:
+    over_daily_limit:
+      other: 오늘 예약할 수 있는 게시물 %{count}개를 넘었습니다
+    over_total_limit:
+      other: 예약할 수 있는 게시물 %{count}개를 넘었습니다
+  unsubscriptions:
+    create:
+      user:
+        confirmation_html: 이제 %{domain} 마스토돈에서 %{type}을(를) 받지 않습니다.
+    show:
+      user:
+        confirmation_html: "%{domain} 마스토돈에서 오는 %{type}을(를) 그만 받습니다."
+  user_mailer:
+    sign_in_token:
+      change_password: 비밀번호를 바꾸고
+      details: '로그인 시도 정보:'
+      explanation: 오랫동안 쓰지 않던 계정에 로그인 시도가 있었습니다. 본인이라면 로그인 확인 페이지에 아래 보안 코드를 입력하세요.
+      further_actions: '본인이 아니라면 비밀번호를 바꾸고 2단계 인증을 켜 주세요. 여기서 할 수 있습니다:'
+      further_actions_html: 본인이 아니라면 지금 바로 %{action} 2단계 인증을 켜서 계정을 지키세요.
+      subject: 로그인 시도를 확인해 주세요
+      title: 로그인 시도
+  users:
+    generic_access_help_html: 계정에 접근하기 어렵다면 %{email}(으)로 문의하세요
+    inactive_sign_in_confirmation: 오랜만에 로그인하셨네요. 본인 확인을 위해 이메일로 보안 코드를 보냈습니다.
+    inactive_sign_in_title: 보안 코드 확인
+    invalid_sign_in_token: 잘못된 보안 코드입니다
+  simple_form:
+    labels:
+      defaults:
+        setting_color_scheme: 모드
+        setting_display_own_boosts: 내 부스트를 메인 피드에 표시
+        setting_display_own_posts: 내 게시물을 메인 피드에 표시
+        setting_show_stats_in_feed: 피드에 반응 수 표시
+        setting_split_default_privacy_discoverable: 내 게시물을 공개 피드와 검색 결과에 노출
+        setting_theme_color: 테마 색상
+        sign_in_token_resend: 보안 코드 다시 보내기
+      notification_emails:
+        moderation_suggestions: 자동 중재 제안이 있을 때
+  devise:
+    mailer:
+      two_factor_disabled:
+        subtitle: 계정의 2단계 인증이 꺼졌습니다.
+      two_factor_enabled:
+        subtitle: 계정의 2단계 인증이 켜졌습니다.
+      two_factor_recovery_codes_changed:
+        subtitle: 이전 복구 코드는 무효가 되었고 새 코드가 만들어졌습니다.
+      webauthn_disabled:
+        extra: 이제 연결된 TOTP 앱이 만든 코드로만 로그인할 수 있습니다.
+      webauthn_enabled:
+        extra: 이제 보안 키로 로그인할 수 있습니다.
+  doorkeeper:
+    authorizations:
+      require_reauth:
+        log_out_and_continue: 로그아웃하고 계속
+        prompt_html: 지금 <strong>%{handle}</strong>(으)로 로그인되어 있습니다. 계속하려면 로그아웃해야 합니다.
+        title: 다시 로그인 필요

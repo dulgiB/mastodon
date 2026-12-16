@@ -1012,6 +1012,7 @@
   "navigation_bar.manage_archives": "Manage archives",
   "navigation_bar.minimize": "Minimize Menu",
   "navigation_bar.moderation": "Moderation",
+  "navigation_bar.more": "More",
   "navigation_bar.muted": "Muted",
   "navigation_bar.opened_in_single_column_layout": "Posts, profiles, and other pages are opened in the single-column layout by default.",
   "navigation_bar.powered_by_mastodon": "powered by {logo}Mastodon",

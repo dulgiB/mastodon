@@ -25,10 +25,16 @@
 // opaque panel behind it here) and --color-text-secondary is dark in the
 // light scheme -- illegible against the photo's darker regions. Force it
 // white instead of touching the photo itself.
-[data-color-scheme='light'] ._feat_navigation_panel__root[data-mode='static'] {
+// The right-hand column's copy of the same links (Whippy Edition) sits over
+// the photo too.
+[data-color-scheme='light'] ._feat_navigation_panel__root[data-mode='static'],
+[data-color-scheme='light'] ._comp_columns_area__sidebarFooter {
   ._feat_navigation_panel__footer,
   ._feat_navigation_panel__footer h2,
-  ._feat_navigation_panel__footer a {
+  ._feat_navigation_panel__footer a,
+  ._feat_navigation_panel_footer_links__root,
+  ._feat_navigation_panel_footer_links__root h2,
+  ._feat_navigation_panel_footer_links__root a {
     color: #fff;
     text-shadow: 0 0 4px rgb(0 0 0 / 60%);
   }
