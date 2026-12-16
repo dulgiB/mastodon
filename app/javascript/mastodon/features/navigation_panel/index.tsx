@@ -9,6 +9,9 @@ import {
   MagnifyingGlassIcon,
   UserPlusIcon,
   ArchiveIcon,
+  HouseIcon,
+  BellIcon,
+  ChatCircleDotsIcon,
 } from '@phosphor-icons/react';
 
 import { Callout } from '@/mastodon/components/callout/redesign';
@@ -26,7 +29,11 @@ import { invokeVirtualIosKeyboard } from '@/mastodon/utils/invoke_virtual_ios_ke
 import { CollapsedNavigationPanel } from './collapsed';
 import { FooterLinks } from './footer_links';
 import { NavigationHeader } from './header';
-import { useFollowRequestsCount, usePublicFeedsLink } from './hooks';
+import {
+  useFollowRequestsCount,
+  useNotificationsCount,
+  usePublicFeedsLink,
+} from './hooks';
 import { DisabledAccountBanner, LoggedOutInfo } from './logged_out_info';
 import { NavigationLink } from './navigation_link';
 import classes from './styles.module.scss';
@@ -88,6 +95,7 @@ const ExpandedNavigationPanel: React.FC<NavigationPanelProps> = ({
   const isManager = canManageReports(permissions);
   const isAdmin = canViewAdminDashboard(permissions);
   const followRequestsCount = useFollowRequestsCount({ fetch: signedIn });
+  const notificationsCount = useNotificationsCount();
 
   const { sensor: topSensor, isInViewport: isScrolledToTop } = useScrollSensor({
     placement: 'top',
@@ -135,6 +143,34 @@ const ExpandedNavigationPanel: React.FC<NavigationPanelProps> = ({
         <>
           {transientSingleColumn && <TransientSingleColumnCallout />}
           <ul className={classes.list}>
+            {/* Whippy Edition: the places people check most are full menu
+                items here rather than icons in the row above, which keeps
+                only search and the account menu. The mobile bottom bar
+                already carries them, so the slide-out menu leaves them out. */}
+            {mode === 'static' && (
+              <>
+                <NavigationLink to='/home' icon={HouseIcon}>
+                  <FormattedMessage id='tabs_bar.home' defaultMessage='Home' />
+                </NavigationLink>
+                <NavigationLink
+                  to='/notifications'
+                  icon={BellIcon}
+                  badgeCount={notificationsCount}
+                >
+                  <FormattedMessage
+                    id='tabs_bar.notifications'
+                    defaultMessage='Notifications'
+                  />
+                </NavigationLink>
+                <NavigationLink to='/conversations' icon={ChatCircleDotsIcon}>
+                  <FormattedMessage
+                    id='tabs_bar.messages'
+                    defaultMessage='Messages'
+                    description='Message refers to a direct message. For languages where this is confusing, "chat" or "direct message" can be used.'
+                  />
+                </NavigationLink>
+              </>
+            )}
             {/* Whippy Edition: no trending or live feeds; episodes live in the archive */}
             <NavigationLink to='/archive' icon={ArchiveIcon}>
               <FormattedMessage
