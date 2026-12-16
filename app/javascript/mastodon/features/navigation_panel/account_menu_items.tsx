@@ -189,7 +189,8 @@ export const AccountMenuItems: React.FC<{
 };
 
 // Whippy Edition: the sidebar lists profile, settings, liked and saved posts
-// as menu items of its own, so its "More" menu holds only the rest.
+// as menu items of its own, so its "More" menu holds only the rest
+// (collections included, which see little use here).
 export const SidebarMoreMenuItems: React.FC = () => {
   const dispatch = useAppDispatch();
   const { accountId, permissions } = useIdentity();
@@ -208,6 +209,18 @@ export const SidebarMoreMenuItems: React.FC = () => {
   return (
     <>
       <AnnualReportMenuItem />
+
+      <MenuItemLink
+        to={`${accountBasePath}/collections`}
+        icon={CirclesFourIcon}
+      >
+        <FormattedMessage
+          id='navigation_bar.collections'
+          defaultMessage='Collections'
+        />
+      </MenuItemLink>
+
+      <MenuItemDivider />
 
       <MenuItemGroup
         label={
