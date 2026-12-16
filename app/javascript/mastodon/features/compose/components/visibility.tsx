@@ -85,16 +85,11 @@ export const ComposeVisibility: React.FC<{ className?: string }> = ({
 export const ComposeVisibilityButtonText: React.FC<{
   privacy: StatusVisibility;
 }> = ({ privacy }) => {
-  if (privacy === 'public') {
+  // Whippy Edition: quiet public is the only public there is (see the menu
+  // below), so it is labelled plainly as Public, like the menu item.
+  if (privacy === 'public' || privacy === 'unlisted') {
     return (
       <FormattedMessage id='privacy.public.short' defaultMessage='Public' />
-    );
-  } else if (privacy === 'unlisted') {
-    return (
-      <FormattedMessage
-        id='compose.privacy.unlisted'
-        defaultMessage='Public, hidden from search'
-      />
     );
   } else if (privacy === 'private') {
     return (
