@@ -1,0 +1,32 @@
+@use '@/styles/mastodon/mixins';
+
+.profileCard {
+  display: block;
+  margin-block-end: var(--space-3);
+  padding: var(--space-2);
+  border-radius: var(--radius-3);
+  color: var(--color-text-primary);
+  text-decoration: none;
+  transition: background-color 200ms;
+
+  &:hover,
+  &:focus-visible {
+    background-color: var(--color-bg-highlight);
+    text-decoration: none;
+  }
+
+  &:focus-visible {
+    outline: var(--outline-focus-default);
+  }
+}
+
+.lockup {
+  --lockup-padding: 0;
+  --lockup-gap: var(--space-3);
+}
+
+.subtitle {
+  display: block;
+  color: var(--color-text-secondary);
+  @include mixins.text-ellipsis;
+}
