@@ -177,7 +177,10 @@ export const initializeComposer = createAppThunk(
       end = 0;
     }
     if (arg.selectAfterFirstSpace) {
-      start = text.search(/\s/) + 1;
+      // Whippy Edition: select whatever follows the leading mentions, so every
+      // handle in the thread stays in the reply. With nothing after them,
+      // this just places the cursor at the end.
+      start = /^(?:@\S+\s+)*/.exec(text)?.[0].length ?? text.length;
     }
 
     dispatch(composerSlice.actions.setInitialText({ text, start, end }));

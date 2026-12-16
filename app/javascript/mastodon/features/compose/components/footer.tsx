@@ -8,11 +8,20 @@ import classNames from 'classnames';
 import {
   ImageSquareIcon,
   ChartBarHorizontalIcon,
+  MarkdownLogoIcon,
   WarningCircleIcon,
 } from '@phosphor-icons/react';
 
-import { addPoll, uploadCompose } from '@/mastodon/actions/compose';
-import { Button, IconButton } from '@/mastodon/components/button';
+import {
+  addPoll,
+  changeComposeContentType,
+  uploadCompose,
+} from '@/mastodon/actions/compose';
+import {
+  Button,
+  IconButton,
+  ToggleIconButton,
+} from '@/mastodon/components/button';
 import type { OnEmojiPick } from '@/mastodon/components/emoji/picker';
 import { EmojiPickerButton } from '@/mastodon/components/emoji/picker';
 import {
@@ -49,6 +58,16 @@ export const ComposeFooter: React.FC<{ onEmojiPick: OnEmojiPick }> = ({
     dispatch(addPoll());
   }, [dispatch]);
 
+  // Whippy Edition: posts can be written in Markdown (text/markdown)
+  const isMarkdown = useAppSelector(
+    (state) => state.compose.get('content_type') === 'text/markdown',
+  );
+  const handleMarkdown = useCallback(() => {
+    dispatch(
+      changeComposeContentType(isMarkdown ? 'text/plain' : 'text/markdown'),
+    );
+  }, [dispatch, isMarkdown]);
+
   let publishText = (
     <FormattedMessage id='compose.publish' defaultMessage='Publish' />
   );
@@ -77,6 +96,25 @@ export const ComposeFooter: React.FC<{ onEmojiPick: OnEmojiPick }> = ({
           defaultMessage='Add a poll'
         />
       </IconButton>
+
+      <ToggleIconButton
+        size='sm'
+        icon={MarkdownLogoIcon}
+        active={isMarkdown}
+        onClick={handleMarkdown}
+      >
+        {isMarkdown ? (
+          <FormattedMessage
+            id='compose_form.content_type.markdown_enabled'
+            defaultMessage='Markdown formatting is enabled'
+          />
+        ) : (
+          <FormattedMessage
+            id='compose_form.content_type.markdown_disabled'
+            defaultMessage='Markdown formatting is disabled'
+          />
+        )}
+      </ToggleIconButton>
 
       <div className={classes.flexGrowWrap}>
         <span

@@ -13,6 +13,10 @@ import { Button, IconButton } from '@/mastodon/components/button';
 import { Menu, MenuList, MenuTrigger } from '@/mastodon/components/menu';
 import { FOCUS_TARGET } from '@/mastodon/components/navigation_focus_target';
 import { ComposeButton } from '@/mastodon/features/compose/trigger';
+import {
+  hasUnreadInOtherSessions,
+  useSessionUnreadCounts,
+} from '@/mastodon/hooks/useSessionUnreadCounts';
 import { useIdentity } from '@/mastodon/identity_context';
 import {
   registrationsOpen,
@@ -42,6 +46,8 @@ export const MobileNavigation: React.FC = () => {
   const dispatch = useAppDispatch();
   const { signedIn } = useIdentity();
   const followRequestsCount = useFollowRequestsCount({ fetch: signedIn });
+  const [unreadCounts] = useSessionUnreadCounts();
+  const hasUnreadElsewhere = hasUnreadInOtherSessions(unreadCounts);
 
   const openMobileNav = useCallback(() => {
     dispatch(openMobileMenu());
@@ -88,7 +94,7 @@ export const MobileNavigation: React.FC = () => {
               <Menu>
                 <MenuTrigger
                   as={AccountButton}
-                  badgeCount={followRequestsCount}
+                  badgeCount={followRequestsCount + (hasUnreadElsewhere ? 1 : 0)}
                   badgeType='dot'
                 >
                   <FormattedMessage

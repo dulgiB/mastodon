@@ -17,7 +17,6 @@ import {
   MenuItemGroup,
   MenuItem,
   MenuItemRadio,
-  MenuItemCheckbox,
 } from '@/mastodon/components/menu';
 import { Tooltip } from '@/mastodon/components/tooltip';
 import { useAppDispatch, useAppSelector } from '@/mastodon/store';
@@ -111,9 +110,6 @@ export const ComposeVisibilityButtonText: React.FC<{
 
 const ComposeVisibilityMenu: React.FC = () => {
   const privacy = useAppSelector(selectComposePrivacy);
-  const defaultPrivacy = useAppSelector(
-    (state) => state.compose.get('default_privacy') as StatusVisibility,
-  );
 
   const isReply = useAppSelector((state) => !!state.compose.get('in_reply_to'));
 
@@ -122,19 +118,13 @@ const ComposeVisibilityMenu: React.FC = () => {
     ({ value }: { value: string }) => {
       if (value === 'private' && privacy !== 'private') {
         dispatch(changeComposeVisibility(value));
-      } else if (value === 'public' && privacy === 'private') {
-        dispatch(
-          changeComposeVisibility(
-            defaultPrivacy === 'unlisted' ? 'unlisted' : 'public',
-          ),
-        );
-      } else if (value === 'unlisted' && privacy !== 'private') {
-        dispatch(
-          changeComposeVisibility(privacy === 'public' ? 'unlisted' : 'public'),
-        );
+      } else if (value === 'public' && privacy !== 'unlisted') {
+        // Whippy Edition: posts are never listed in search or the live
+        // feeds, so "Public" always means quiet public.
+        dispatch(changeComposeVisibility('unlisted'));
       }
     },
-    [defaultPrivacy, dispatch, privacy],
+    [dispatch, privacy],
   );
 
   const handleSwitchToMessage: React.MouseEventHandler<HTMLButtonElement> =
@@ -175,26 +165,6 @@ const ComposeVisibilityMenu: React.FC = () => {
           />
         </MenuItemRadio>
 
-        <MenuItemDivider />
-
-        <MenuItemCheckbox
-          value='unlisted'
-          disabled={privacy === 'private'}
-          checked={privacy === 'unlisted' || privacy === 'private'}
-          onChange={handlePrivacyChange}
-          keepMenuOpenOnClick
-          description={
-            <FormattedMessage
-              id='compose.discoverable.hint'
-              defaultMessage='Also applies to discovery feeds'
-            />
-          }
-        >
-          <FormattedMessage
-            id='compose.discoverable'
-            defaultMessage='Hide from search results'
-          />
-        </MenuItemCheckbox>
       </MenuItemGroup>
 
       <MenuItemDivider />

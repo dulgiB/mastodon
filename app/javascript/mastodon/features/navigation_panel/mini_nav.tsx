@@ -16,6 +16,10 @@ import { Avatar } from '@/mastodon/components/avatar';
 import { Menu, MenuList, MenuTrigger } from '@/mastodon/components/menu';
 import { Search } from '@/mastodon/components/search';
 import { useAccount } from '@/mastodon/hooks/useAccount';
+import {
+  hasUnreadInOtherSessions,
+  useSessionUnreadCounts,
+} from '@/mastodon/hooks/useSessionUnreadCounts';
 import { useIdentity } from '@/mastodon/identity_context';
 import {
   closeInlineSearch,
@@ -165,12 +169,19 @@ export const MiniAccountLink: React.FC<
     menuPlacement?: Placement;
   }
 > = ({ tooltipPlacement, menuPlacement = 'top-end' }) => {
+  // Whippy Edition: a dot when another signed-in account has unread
+  // notifications; the switcher inside the menu shows the counts.
+  const [unreadCounts] = useSessionUnreadCounts();
+  const hasUnreadElsewhere = hasUnreadInOtherSessions(unreadCounts);
+
   return (
     <Menu type='navigation'>
       <MenuTrigger
         as={AccountButton}
         withMenuIndicator
         tooltipPlacement={tooltipPlacement}
+        badgeType='dot'
+        badgeCount={hasUnreadElsewhere ? 1 : 0}
       >
         <FormattedMessage id='tabs_bar.account' defaultMessage='Account' />
       </MenuTrigger>

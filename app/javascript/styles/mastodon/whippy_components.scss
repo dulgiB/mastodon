@@ -8,40 +8,6 @@
   max-height: 500px;
 }
 
-// A bare native <button> (see text_icon_button.jsx) with none of
-// .icon-button's reset, so it needs the same treatment here.
-.text-icon-button {
-  --default-icon-color: var(--color-text-secondary);
-  --hover-icon-color: var(--color-text-primary);
-  --hover-bg-color: var(--color-bg-brand-softest);
-  --focus-outline-color: var(--color-border-brand);
-
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--default-icon-color);
-  background: transparent;
-  border: 0;
-  border-radius: 4px;
-  cursor: pointer;
-  font-weight: bold;
-
-  &:hover,
-  &:active,
-  &:focus-visible {
-    color: var(--hover-icon-color);
-    background-color: var(--hover-bg-color);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--focus-outline-color);
-  }
-
-  &.active {
-    color: var(--color-text-brand);
-  }
-}
-
 .media-modal--with-source-status {
   // Declared before the query that swaps them, or they would win over it.
   .media-modal__status-toggle {

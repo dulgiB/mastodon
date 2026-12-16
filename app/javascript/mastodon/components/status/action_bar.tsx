@@ -39,6 +39,7 @@ import {
   StatusLikeBurstActiveIcon,
   StatusLikeBurstIcon,
 } from './like_burst_icon';
+import { StatusCountsWatcher } from './status_counts_watcher';
 import classes from './styles.module.scss';
 
 interface StatusActionBarProps {
@@ -90,8 +91,12 @@ export const StatusActionBar: React.FC<StatusActionBarProps> = ({
   const isPublic =
     status.visibility === 'public' || status.visibility === 'unlisted';
 
+  // Whippy Edition: reply and like counts always show (blank at zero) and stay
+  // current while the post is on screen; boosts follow the feed setting.
   return (
     <div className={classes.actions}>
+      <StatusCountsWatcher statusId={statusId} />
+
       <Button
         size='sm'
         clipPadding
@@ -100,11 +105,13 @@ export const StatusActionBar: React.FC<StatusActionBarProps> = ({
         onClick={reply.action}
         tooltip={{ type: 'label', text: reply.title }}
       >
-        {withCounters && <AnimatedNumber value={reply.counter ?? 0} />}
+        {!!reply.counter && <AnimatedNumber value={reply.counter} />}
       </Button>
 
       <StatusReblogButton statusId={statusId}>
-        {withCounters && <AnimatedNumber value={status.reblogs_count} />}
+        {withCounters && !!status.reblogs_count && (
+          <AnimatedNumber value={status.reblogs_count} />
+        )}
       </StatusReblogButton>
 
       <ToggleButton
@@ -120,7 +127,7 @@ export const StatusActionBar: React.FC<StatusActionBarProps> = ({
         onAnimationEnd={handleLikeAnimationEnd}
         className={classes.actionsButtonGap}
       >
-        {withCounters && <AnimatedNumber value={like.counter ?? 0} />}
+        {!!like.counter && <AnimatedNumber value={like.counter} />}
       </ToggleButton>
 
       {isPublic && (
