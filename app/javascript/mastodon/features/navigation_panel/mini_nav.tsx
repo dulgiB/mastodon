@@ -90,9 +90,8 @@ export const MiniNav: React.FC = () => {
         />
       </div>
       <ul className={classes.list} hidden={isSearchOpen}>
-        <li>
-          <MiniHomeLink />
-        </li>
+        {/* Whippy Edition: home, messages and notifications are full items
+            in the menu below instead (navigation_panel/index.tsx). */}
         <li>
           <MiniNavigationLink
             as='button'
@@ -102,12 +101,6 @@ export const MiniNav: React.FC = () => {
           >
             <FormattedMessage id='tabs_bar.search' defaultMessage='Search' />
           </MiniNavigationLink>
-        </li>
-        <li>
-          <MiniMessagesLink />
-        </li>
-        <li>
-          <MiniNotificationsLink />
         </li>
         <li>
           <MiniAccountLink />
