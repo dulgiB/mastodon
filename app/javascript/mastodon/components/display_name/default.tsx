@@ -18,7 +18,7 @@ const messages = defineMessages({
 export function useAccountHandle(
   account: DisplayNameProps['account'],
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  localDomain: DisplayNameProps['localDomain'],
+  localDomain?: DisplayNameProps['localDomain'],
 ) {
   const intl = useIntl();
 
@@ -47,7 +47,7 @@ export const DisplayNameDefault: FC<
     >
       {' '}
       <span className='display-name__account'>
-        {username ?? <Skeleton width='7ch' />}
+        {username ? <bdi>{username}</bdi> : <Skeleton width='7ch' />}
       </span>
     </DisplayNameWithoutDomain>
   );

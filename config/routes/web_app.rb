@@ -6,7 +6,7 @@
 
 %w(
   /archive/(*any)
-  /blocks
+  /blocks/(*any)
   /bookmarks
   /collections/(*any)
   /conversations
@@ -25,7 +25,6 @@
   /mutes
   /notifications_v2/(*any)
   /notifications/(*any)
-  /pinned
   /profile/(*any)
   /public
   /public/local

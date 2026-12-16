@@ -1,34 +1,18 @@
-// XETEAD brand palette: overrides the shared --color-indigo-* palette
-// swatches (every brand token resolves through var(--color-indigo-*)) and
-// forces light tokens regardless of [data-color-scheme], since this theme is
-// its own compiled bundle rather than a runtime light/dark switch.
-// Colors are hardcoded here rather than driven by an admin-configurable
-// picker: an earlier admin appearance customizer (PR #9) generated this kind
-// of override from user input at runtime, but didn't work well in practice
-// for theme-ui (its own --color-accent/--color-bg/etc. never consulted the
-// generated tokens -- see the theme-ui layout files) and was reverted.
+// XETEAD brand palette, light scheme: amber on a warm white.
 
-@use '../mastodon/tokens/theme/light';
-@use '../mastodon/tokens/theme/utils';
+// Mastodon 5 derives its tokens from a handful of --base-color-* values, and
+// Bird UI 5 then pins most tokens to literal hex colours behind a doubled
+// :root (bird-ui/variables/_index.scss). The tripled :root here outranks
+// both, so the light scheme takes this palette. The dark scheme has its own,
+// in mastodon-dark/_brand.scss.
 
-[data-color-scheme='dark'],
-[data-color-scheme='light'],
-html:not([data-color-scheme]) {
-  // Native form controls (checkboxes, radios, select arrows, scrollbars)
-  // otherwise take their light/dark rendering from [data-color-scheme],
-  // which tracks prefers-color-scheme -- independent of which bundle is
-  // actually loaded. This bundle's colors are always light (see comment
-  // above), so pin this too or an OS dark preference makes e.g. unchecked
-  // checkboxes render with dark-native borders on this light background
-  // (barely visible) instead of matching the tokens set below.
-  color-scheme: light;
-
-  @include light.tokens;
-  @include utils.invert-on-light;
-
-  // Amber scale anchored at 700 = #f2a007 (the exact brand color), shaded
-  // the same way the rest of the palette in mastodon/tokens/theme/_base.scss is:
-  // lighter tints below 700, darker shades above.
+// The --color-indigo-* swatches are swapped as well, for the core rules that
+// still name a swatch directly instead of going through a token. Colors are
+// hardcoded rather than driven by an admin-configurable picker: an earlier
+// admin appearance customizer (PR #9) was reverted.
+:root:root:root[data-color-scheme='light'] {
+  // Amber scale anchored at 700 = #f2a007 (the exact brand color): lighter
+  // tints below 700, darker shades above.
   --color-indigo-50: #fef9f0;
   --color-indigo-100: #fdf2dd;
   --color-indigo-200: #fce5ba;
@@ -42,64 +26,62 @@ html:not([data-color-scheme]) {
   --color-indigo-950: #5a3d07;
 
   // Desaturated on purpose: this is what shows behind any transparent area
-  // (avatar PNGs, etc.), not just the general page fill, so a fully
-  // saturated brand tone reads as an arbitrary color cast no matter what's
-  // drawn on top of it. #f2a007-tinted cream traded for a near-neutral
-  // warm white.
-  --color-bg-primary: #f9f6f0;
-  --color-text-primary: #0a0a2e;
+  // (avatar PNGs, etc.), not just the page fill, so a saturated brand tone
+  // reads as an arbitrary color cast. A near-neutral warm white instead.
+  --base-color-bg: #f9f6f0;
+  --base-color-bg-desktop: #f9f6f0;
+  --base-color-fg: #0a0a2e;
+  --base-color-bg-accent: var(--color-indigo-700);
+  --base-color-fg-accent: var(--color-indigo-800);
+
+  // The brand base is light enough that white text on it fails contrast; use
+  // the dark text color instead of darkening the brand.
+  --base-color-fg-on-accent: var(--base-color-fg);
+
+  --color-bg-primary: var(--base-color-bg);
+  --color-text-primary: var(--base-color-fg);
   --color-text-secondary: color-mix(
     in oklab,
     var(--color-text-primary),
     var(--color-bg-primary) 35%
   );
+  --color-text-tertiary: var(--color-text-secondary);
 
-  // Distinct, slightly darker surface for panels that should read as a
-  // separate layer from the main --color-bg-primary surface (e.g. the
-  // settings/admin sidebar below) -- this bundle never overrode it before,
-  // so such panels silently fell back to the upstream neutral grey token,
-  // which doesn't read as related to the cream palette at all.
+  // A slightly darker surface for panels that read as a separate layer (the
+  // settings sidebar below), related to the cream rather than a cool grey.
   --color-bg-secondary: color-mix(
     in oklab,
     var(--color-bg-primary),
     var(--color-text-primary) 8%
   );
 
-  // --color-indigo-700 (the brand base) is light enough that the token
-  // system's default white --color-text-on-brand-base fails contrast on it;
-  // use the (dark) primary text color instead of lightening the brand.
-  --color-text-on-brand-base: var(--color-text-primary);
+  --color-text-on-brand-base: var(--base-color-fg-on-accent);
+  --color-text-brand-soft: var(--color-indigo-800);
+  --color-text-status-links: var(--color-indigo-800);
+  --color-text-brand-on-inverted: var(--color-indigo-400);
+  --color-bg-brand-base-hover: var(--color-indigo-600);
+  --color-bg-brand-soft: rgb(from var(--color-indigo-700) r g b / 15%);
+  --color-graph-primary-fill: rgb(from var(--color-indigo-700) r g b / 10%);
 
-  // The compose box, per bundle rather than in the shared xetead layer
-  // because each bundle's brand is a different color. --color-indigo-100 is
-  // the lightest tint still carrying the amber; a tint this close to white
-  // barely moves when its alpha does, hence the distance between the two.
-  --color-bg-compose-form: rgb(from var(--color-indigo-100) r g b / 25%);
-  --color-bg-compose-form-focus: rgb(from var(--color-indigo-100) r g b / 50%);
+  // Upstream's light --color-mud is a lavender (#e5e1ed), which reads as a
+  // stray cool patch against the cream. Same HSL lightness (0.906) and
+  // saturation (0.375), rotated to the brand's amber hue (39deg).
+  --color-mud: #f0eade;
+  --color-border-primary: #e6dfd0;
 }
 
-// The settings/admin pages (body.admin) render at full-page scale with dense
-// text, unlike the SPA's translucent panels over --bg-image -- the brand's
-// full-saturation cream reads as harsh there. Soften it for this page only;
-// the SPA's --color-bg-primary is untouched.
-body.admin {
-  background: color-mix(in oklab, var(--color-bg-primary), white 60%);
-}
+// The settings/admin pages render at full-page scale with dense text, unlike
+// the SPA's translucent panels over the wallpaper -- the cream reads as harsh
+// there. Soften it for these pages only.
+[data-color-scheme='light'] {
+  body.admin {
+    background: color-mix(in oklab, var(--color-bg-primary), white 60%);
+  }
 
-// .sidebar (the actual 300px nav column, stretched full-height by its
-// flex parent) had no background of its own (shared admin.scss never set
-// one), so it was visually flat with the content next to it instead of
-// reading as a separate navigational panel. Targeting .sidebar rather than
-// its wider .sidebar-wrapper ancestor avoids tinting the empty flex space
-// that wrapper can grow into on wide viewports.
-.admin-wrapper .sidebar {
-  background: var(--color-bg-secondary);
-}
-
-// Bird UI paints the box from --color-bg-compose-form; the bundles that
-// don't load it (plain mastodon-light) fall back to components.scss, which
-// paints plain --color-bg-secondary. Point that path at the same token so
-// the two cannot drift apart.
-.compose-form__highlightable {
-  background: var(--color-bg-compose-form);
+  // .sidebar (the 300px nav column) has no background of its own, so it was
+  // flat against the content next to it. Targeting .sidebar rather than its
+  // wider .sidebar-wrapper avoids tinting the empty flex space beside it.
+  .admin-wrapper .sidebar {
+    background: var(--color-bg-secondary);
+  }
 }

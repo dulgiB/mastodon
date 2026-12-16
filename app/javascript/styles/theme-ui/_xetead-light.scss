@@ -1,12 +1,2 @@
-// XETEAD -- light-bundle overrides, on top of theme-ui/_light.scss.
+// XETEAD -- light-scheme overrides, on top of theme-ui/_light.scss.
 @use 'xetead-icons-light';
-
-:root,
-[data-color-scheme='light'],
-[data-color-scheme='dark'],
-html:not([data-color-scheme]) {
-  // Upstream's light --color-mud is a lavender (#e5e1ed), which reads as a
-  // stray cool patch against this instance's cream. Same HSL lightness
-  // (0.906) and saturation (0.375), rotated to the brand's amber hue (39deg).
-  --color-mud: #f0eade;
-}

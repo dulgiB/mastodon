@@ -20,7 +20,7 @@ import api from 'mastodon/api';
 import { compareId } from 'mastodon/compare_id';
 import Column from 'mastodon/components/column';
 import ColumnHeader from 'mastodon/components/column_header';
-import { ColumnSearchHeader } from 'mastodon/components/column_search_header';
+import { ColumnSearchHeader } from 'mastodon/components/column/search_header';
 import { IconButton } from 'mastodon/components/icon_button';
 import { identityContextPropShape, withIdentity } from 'mastodon/identity_context';
 import { WithRouterPropTypes } from 'mastodon/utils/react_router';
