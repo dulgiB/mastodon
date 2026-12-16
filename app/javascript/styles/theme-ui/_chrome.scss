@@ -26,7 +26,7 @@ body.layout-multiple-columns {
 
 // The mobile bottom bar reuses the same link with a class of its own; it has
 // room for the square mark only, so it keeps Bird UI's.
-._feat_navigation_panel_header__lockupLink:not(
+._feat_navigation_panel_header__lockupLink._feat_navigation_panel_header__lockupLink:not(
     ._feat_navigation_panel_mobile_nav__logoLockup
   ) {
   aspect-ratio: var(--theme-wordmark-aspect-ratio);
@@ -37,7 +37,7 @@ body.layout-multiple-columns {
   width: 100%;
 }
 
-._feat_navigation_panel_header__logoLockupWrapper {
+._feat_navigation_panel_header__logoLockupWrapper._feat_navigation_panel_header__logoLockupWrapper {
   padding-inline-start: 0;
 }
 
@@ -45,24 +45,28 @@ body.layout-multiple-columns {
 // --navigation-background-color, two solid blocks over the wallpaper. The
 // static sidebar floats on the wallpaper like the rest of the page; the
 // mobile slide-out menu keeps its own fill.
-._feat_navigation_panel__root[data-mode='static'] {
+._feat_navigation_panel__root._feat_navigation_panel__root[data-mode='static'] {
   --navigation-background-color: transparent;
 }
 
+// CSS modules arrive in their own stylesheets, loaded after this bundle, so
+// a rule here against a module class at the same weight loses to the
+// module's own. The doubled classes below are only there to win that.
+
 // The card the timeline floats in: the main column, tinted rather than
 // opaque so the wallpaper shows through it.
-._comp_columns_area__main {
+._comp_columns_area__main._comp_columns_area__main {
   background: var(--theme-column-tint);
 }
 
 // The column header sticks over the scrolling posts, so it needs more body
 // than the card; frosted rather than solid keeps it part of the same glass.
-._comp_column_header__root {
+._comp_column_header__root._comp_column_header__root {
   backdrop-filter: blur(16px);
   background: color-mix(in oklab, var(--color-bg-primary) 70%, transparent);
 }
 
-._comp_column_header__layout {
+._comp_column_header__layout._comp_column_header__layout {
   background: transparent;
 }
 
