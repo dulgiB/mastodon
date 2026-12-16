@@ -2,6 +2,7 @@ import { useCallback, useRef } from 'react';
 
 import classNames from 'classnames';
 
+import { Search } from '@/mastodon/components/search';
 import { ComposeButton } from '@/mastodon/features/compose/trigger';
 import { NavigationPanel } from '@/mastodon/features/navigation_panel';
 import { MobileNavigation } from '@/mastodon/features/navigation_panel/mobile_nav';
@@ -68,6 +69,14 @@ export const ColumnsArea: React.FC<{
         {isMobile ? <MobileNavigation /> : <ComposeButton />}
 
         <main className={classes.main}>{children}</main>
+
+        {/* Whippy Edition: a search field in the right-hand column, as in
+            the 4.x layout, where it is in sight on every page. */}
+        {!isMobile && (
+          <aside className={classes.sidebar}>
+            <Search singleColumn context='sidebar' />
+          </aside>
+        )}
       </div>
     );
   }

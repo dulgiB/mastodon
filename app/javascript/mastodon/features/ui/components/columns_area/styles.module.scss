@@ -68,3 +68,22 @@
     border-radius: 0;
   }
 }
+
+// Whippy Edition: the right-hand column with the search field. It only
+// appears once the free space beside the main column can hold it.
+.sidebar {
+  display: none;
+
+  @media (width >= 1200px) {
+    position: sticky;
+    top: 0;
+    display: block;
+    grid-row: 1;
+    grid-column: 3;
+    align-self: start;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 350px;
+    padding: var(--space-4) var(--space-6);
+  }
+}
