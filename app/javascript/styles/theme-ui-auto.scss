@@ -1,0 +1,21 @@
+// theme-ui -- Bird UI plus this fork's own chrome, on the XETEAD palette.
+
+// Mastodon 5 picks light or dark at runtime from the Appearance setting
+// (data-color-scheme on <html>), so this is one bundle for both; each
+// palette and the light artwork are scoped to their own scheme.
+
+// Order matters and is the whole design:
+//   1. application         -- core Mastodon styles and its token layer
+//   2. bird-ui             -- upstream Bird UI, including its token palette
+//   3. mastodon-*/brand    -- the XETEAD palettes, overriding both of the above
+//   4. theme-ui            -- Bird UI's variables re-pointed at that palette,
+//                             plus the wallpaper, wordmark and fork-only fixes
+//   5. theme-ui/xetead*    -- what this instance changes on top
+@use 'application';
+@use 'bird-ui';
+@use 'mastodon-light/brand' as light-brand;
+@use 'mastodon-dark/brand' as dark-brand;
+@use 'theme-ui';
+@use 'theme-ui/light';
+@use 'theme-ui/xetead';
+@use 'theme-ui/xetead-light';

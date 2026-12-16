@@ -10,13 +10,13 @@
 // instead of a second palette having to be kept in sync by hand.
 
 // Loaded after both upstream's tokens and the brand file, so these win. The
-// selector list matches bird-ui/variables/_variables-light.scss -- a plain
-// `:root` would lose to that file's `html:not([data-color-scheme])` (0,1,1).
+// selector list matches the palette rules in bird-ui/variables/_index.scss --
+// a plain `:root` would lose to that file's `:root:not([data-color-scheme])`.
 
 :root,
+:root:not([data-color-scheme]),
 [data-color-scheme='light'],
-[data-color-scheme='dark'],
-html:not([data-color-scheme]) {
+[data-color-scheme='dark'] {
   --color-bg: var(--color-bg-primary);
   --color-bg-75: color-mix(in oklab, var(--color-bg-primary) 75%, transparent);
   --color-fg: var(--color-text-primary);
