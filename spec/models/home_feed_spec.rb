@@ -35,7 +35,8 @@ RSpec.describe HomeFeed do
         max_id = nil
         since_id = 1
 
-        expect(subject.get(limit, max_id, since_id).map(&:id)).to eq [4, 3]
+        # Whippy Edition: direct messages never show in the home feed (Feed#from_redis)
+        expect(subject.get(limit, max_id, since_id).map(&:id)).to eq [4]
       end
 
       it 'returns the nearest statuses newer than min_id' do
@@ -44,19 +45,20 @@ RSpec.describe HomeFeed do
         since_id = nil
         min_id = 1
 
-        expect(subject.get(limit, max_id, since_id, min_id).map(&:id)).to eq [3, 2]
+        expect(subject.get(limit, max_id, since_id, min_id).map(&:id)).to eq [2]
       end
 
       it 'gets statuses with ids in the range from redis according to the given parameters' do
-        expect(described_class.new(account).get(3).map(&:id)).to eq [4, 3, 2]
+        # Whippy Edition: the direct message (3) is always left out
+        expect(described_class.new(account).get(3).map(&:id)).to eq [4, 2]
         expect(described_class.new(account, { exclude_direct: true }).get(3).map(&:id)).to eq [4, 2, 1]
-        expect(described_class.new(account, { exclude_reblogs: true }).get(3).map(&:id)).to eq [4, 3, 1]
+        expect(described_class.new(account, { exclude_reblogs: true }).get(3).map(&:id)).to eq [4, 1]
         expect(described_class.new(account, { exclude_direct: true, exclude_reblogs: true }).get(3).map(&:id)).to eq [4, 1]
 
         expect(described_class.new(account).get(2, nil, nil, 0).map(&:id)).to eq [2, 1]
         expect(described_class.new(account, { exclude_direct: true }).get(2, nil, nil, 0).map(&:id)).to eq [2, 1]
         expect(described_class.new(account, { exclude_direct: true }).get(2, nil, nil, 1).map(&:id)).to eq [4, 2]
-        expect(described_class.new(account, { exclude_reblogs: true }).get(2, nil, nil, 0).map(&:id)).to eq [3, 1]
+        expect(described_class.new(account, { exclude_reblogs: true }).get(2, nil, nil, 0).map(&:id)).to eq [4, 1]
         expect(described_class.new(account, { exclude_direct: true, exclude_reblogs: true }).get(2, nil, nil, 0).map(&:id)).to eq [4, 1]
       end
     end

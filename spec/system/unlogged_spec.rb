@@ -14,6 +14,6 @@ RSpec.describe 'UnloggedBrowsing', :js, :streaming do
 
     expect(subject).to have_css('nav')
     expect(subject).to have_css('main')
-    expect(subject).to have_css('h1', text: frontend_translations('tabs_bar.explore'))
+    # Whippy Edition: no Explore page, so no check for its heading
   end
 end

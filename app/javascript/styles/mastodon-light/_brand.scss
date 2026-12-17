@@ -22,6 +22,10 @@
   --base-color-bg-accent: var(--color-indigo-600);
   --base-color-fg-accent: var(--color-indigo-700);
   --color-bg-brand-base-hover: var(--color-indigo-700);
-  --color-bg-brand-soft: color-mix(in oklab, var(--color-indigo-600) 15%, transparent);
+  --color-bg-brand-soft: color-mix(
+    in oklab,
+    var(--color-indigo-600) 15%,
+    transparent
+  );
   --color-text-brand-on-inverted: var(--color-indigo-600);
 }

@@ -17,9 +17,9 @@ class MigrateWhippyUserTheme < ActiveRecord::Migration[8.0]
     'theme-ui-dark' => ['default', 'dark', nil],
     'bird-ui-light' => ['bird-ui', 'light', nil],
     'bird-ui-dark' => ['bird-ui', 'dark', nil],
-    'mastodon-light' => ['mastodon', 'light', 'auto'],
-    'mastodon-dark' => ['mastodon', 'dark', 'auto'],
-    'contrast' => ['mastodon', 'dark', 'high'],
+    'mastodon-light' => %w(mastodon light auto),
+    'mastodon-dark' => %w(mastodon dark auto),
+    'contrast' => %w(mastodon dark high),
   }.freeze
 
   def up
