@@ -159,7 +159,8 @@ RSpec.describe ThemeHelper do
     end
 
     context 'when force_color_scheme is absent' do
-      it { is_expected.to eq('auto') }
+      # Whippy Edition: the theme is light-first (UserSettings color_scheme)
+      it { is_expected.to eq('light') }
     end
   end
 
