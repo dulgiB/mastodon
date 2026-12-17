@@ -1,15 +1,18 @@
 import { useSyncExternalStore } from 'react';
 
-const breakpoints = {
+export const BREAKPOINTS = {
   narrow: 479, // Device width under which horizontal space is constrained
   openable: 889, // Device width at which the sidebar becomes an openable hamburger menu (must match .ui__navigation-bar's visibility cutoff in components.scss)
   full: 1174, // Device width at which all 3 columns can be displayed
+  // Whippy Edition: below this the search field and server links move from
+  // the right-hand column into the sidebar (columns_area/styles.module.scss)
+  rightColumn: 1199,
 };
 
-type Breakpoint = keyof typeof breakpoints;
+type Breakpoint = keyof typeof BREAKPOINTS;
 
 export const useBreakpoint = (breakpoint: Breakpoint) => {
-  const query = `(max-width: ${breakpoints[breakpoint]}px)`;
+  const query = `(max-width: ${BREAKPOINTS[breakpoint]}px)`;
 
   const isMatching = useSyncExternalStore(
     (callback) => {

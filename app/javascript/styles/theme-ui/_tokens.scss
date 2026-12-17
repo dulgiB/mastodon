@@ -10,13 +10,13 @@
 // instead of a second palette having to be kept in sync by hand.
 
 // Loaded after both upstream's tokens and the brand file, so these win. The
-// selector list matches bird-ui/variables/_variables-light.scss -- a plain
-// `:root` would lose to that file's `html:not([data-color-scheme])` (0,1,1).
+// selector list matches the palette rules in bird-ui/variables/_index.scss --
+// a plain `:root` would lose to that file's `:root:not([data-color-scheme])`.
 
 :root,
+:root:not([data-color-scheme]),
 [data-color-scheme='light'],
-[data-color-scheme='dark'],
-html:not([data-color-scheme]) {
+[data-color-scheme='dark'] {
   --color-bg: var(--color-bg-primary);
   --color-bg-75: color-mix(in oklab, var(--color-bg-primary) 75%, transparent);
   --color-fg: var(--color-text-primary);
@@ -80,4 +80,21 @@ html:not([data-color-scheme]) {
 
   // Shared left axis for the navigation panel -- see _chrome.scss.
   --theme-nav-inset: 22px;
+}
+
+// Bird UI 5 sets its own --font-body and --font-heading on :root
+// (bird-ui/variables/_index.scss), after core's html rule in basics.scss, so
+// the fork's self-hosted family never reached the page. Put it back, except
+// where the user picked the system font.
+:root:not(.system-font) {
+  --font-body: 'Noto Shade Xetead', 'Asta Sans Xetead', sans-serif;
+  --font-heading: 'Noto Shade Xetead', 'Asta Sans Xetead', sans-serif;
+}
+
+// Mastodon 5 made avatars round (--avatar-border-radius: var(--radius-round)
+// in basics.scss). This theme keeps the rounded square avatars had through
+// 4.x; the rules in _chrome.scss that undo Bird UI's 50% circles take their
+// radius from this variable too.
+:root:root {
+  --avatar-border-radius: 8px;
 }

@@ -1,29 +1,8 @@
-// XETEAD brand palette for the dark bundle: mirrors mastodon-light/_brand.scss.
-// Overrides the shared --color-indigo-* palette swatches (every brand token
-// resolves through var(--color-indigo-*)) and forces dark tokens regardless of
-// [data-color-scheme], since this theme is its own compiled bundle rather than
-// a runtime light/dark switch.
-
-@use '../mastodon/tokens/theme/dark';
-@use '../mastodon/tokens/theme/utils';
-
-[data-color-scheme='dark'],
-[data-color-scheme='light'],
-html:not([data-color-scheme]) {
-  // See mastodon-light/_brand.scss: pin color-scheme to match this bundle's
-  // always-dark colors, instead of letting it track [data-color-scheme]
-  // (which follows prefers-color-scheme, independent of which bundle is
-  // actually loaded). Otherwise an OS light preference makes native form
-  // controls (checkboxes, radios, etc.) render with light-native styling
-  // on this dark background.
-  color-scheme: dark;
-
-  @include dark.tokens;
-  @include utils.invert-on-dark;
-
+// XETEAD brand palette, dark scheme: indigo on a dark slate. Mirrors
+// mastodon-light/_brand.scss; see there for the selector.
+:root:root:root:is([data-color-scheme='dark'], :not([data-color-scheme])) {
   // Indigo scale anchored at 700 = #6064ec (the brand color), kept strictly
-  // monotonic in lightness so the soft/hover steps the token layer derives
-  // from it stay ordered.
+  // monotonic in lightness so the soft and hover steps stay ordered.
   --color-indigo-50: #f1f1fe;
   --color-indigo-100: #e2e3fd;
   --color-indigo-200: #c6c8fb;
@@ -36,58 +15,43 @@ html:not([data-color-scheme]) {
   --color-indigo-900: #2f3193;
   --color-indigo-950: #212359;
 
-  // Desaturated on purpose: this is what shows behind any transparent area
-  // (avatar PNGs, etc.), not just the general page fill, so a fully
-  // saturated brand tone reads as an arbitrary color cast no matter what's
-  // drawn on top of it. The old #131368 indigo traded for a near-neutral
-  // dark slate.
-  --color-bg-primary: #232337;
-
-  // Backs ~24 surfaces in components.scss (cards, hovers, inset panels), so
-  // it has to read as a lift off --color-bg-primary without going light.
-  --color-bg-secondary: #1a1a7a;
-  --color-text-primary: #fff;
+  // Desaturated on purpose, as in the light palette: the old #131368 indigo
+  // traded for a near-neutral dark slate.
+  --base-color-bg: #232337;
+  --base-color-bg-desktop: #232337;
+  --base-color-fg: #fff;
+  --base-color-bg-accent: var(--color-indigo-700);
+  --base-color-fg-accent: var(--color-indigo-300);
+  --base-color-fg-on-accent: #fff;
+  --color-bg-primary: var(--base-color-bg);
+  --color-text-primary: var(--base-color-fg);
   --color-text-secondary: color-mix(
     in oklab,
     var(--color-text-primary),
     var(--color-bg-primary) 35%
   );
+  --color-text-tertiary: var(--color-text-secondary);
 
-  // No --color-text-on-brand-base override needed here (unlike the light
-  // bundle): white stays legible against --color-bg-primary at this
-  // lightness, and against --color-text-brand's indigo.
-
-  // The compose box -- see mastodon-light/_brand.scss for why it is per
-  // bundle. --color-indigo-950 is the deep end of this bundle's own scale,
-  // where full-strength --color-bg-secondary glares on a surface this large.
-  --color-bg-compose-form: rgb(from var(--color-indigo-950) r g b / 25%);
-  --color-bg-compose-form-focus: rgb(from var(--color-indigo-950) r g b / 50%);
+  // Backs the card and inset surfaces, so it has to read as a lift off
+  // --color-bg-primary without going light.
+  --color-bg-secondary: #1a1a7a;
+  --color-text-on-brand-base: var(--base-color-fg-on-accent);
+  --color-text-brand-soft: var(--color-indigo-300);
+  --color-text-status-links: var(--color-indigo-300);
+  --color-text-brand-on-inverted: var(--color-indigo-600);
+  --color-bg-brand-base-hover: var(--color-indigo-600);
+  --color-bg-brand-soft: rgb(from var(--color-indigo-700) r g b / 20%);
+  --color-graph-primary-fill: rgb(from var(--color-indigo-700) r g b / 15%);
 }
 
-// See mastodon-light/_brand.scss for why: body.admin renders at full-page
-// scale with dense text, unlike the SPA's translucent panels over
-// --bg-image, where the brand's saturated indigo reads as harsh. Darken it
-// for this page only; the SPA's --color-bg-primary is untouched.
-body.admin {
-  background: color-mix(in oklab, var(--color-bg-primary), black 50%);
-}
+// See mastodon-light/_brand.scss: the settings pages get a darker page and
+// a sidebar that reads as its own panel.
+:root:is([data-color-scheme='dark'], :not([data-color-scheme])) {
+  body.admin {
+    background: color-mix(in oklab, var(--color-bg-primary), black 50%);
+  }
 
-// .sidebar (the actual 300px nav column, stretched full-height by its
-// flex parent) had no background of its own (shared admin.scss never set
-// one). --color-bg-secondary is already a lift off --color-bg-primary for
-// elevated surfaces (see above) -- against the now-darker body.admin it
-// reads clearly as a separate navigational panel. Targeting .sidebar
-// rather than its wider .sidebar-wrapper ancestor avoids tinting the
-// empty flex space that wrapper can grow into on wide viewports.
-.admin-wrapper .sidebar {
-  background: var(--color-bg-secondary);
-}
-
-// components.scss backs the compose box in plain --color-bg-secondary,
-// same as ~24 other surfaces -- fine for small cards, but at this box's
-// size the full-strength saturated indigo is eye-straining and it's one
-// of the first things visible on every page. Point the bundles that don't
-// load Bird UI at the same token Bird UI uses, so both paths agree.
-.compose-form__highlightable {
-  background: var(--color-bg-compose-form);
+  .admin-wrapper .sidebar {
+    background: var(--color-bg-secondary);
+  }
 }

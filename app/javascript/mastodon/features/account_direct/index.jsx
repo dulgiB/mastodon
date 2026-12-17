@@ -12,13 +12,14 @@ import BundleColumnError from 'mastodon/features/ui/components/bundle_column_err
 import { identityContextPropShape, withIdentity } from 'mastodon/identity_context';
 import { normalizeForLookup } from 'mastodon/reducers/accounts_map';
 import { getAccountHidden } from 'mastodon/selectors/accounts';
-import { ColumnBackButton as ColumnBackButtonSlim } from '../../components/column_back_button';
+import { Column } from 'mastodon/components/column';
+import { ColumnHeader } from 'mastodon/components/column_header';
+import { DisplayNameSimple } from 'mastodon/components/display_name/simple';
 import { lookupAccount, fetchAccount } from '../../actions/accounts';
 import { fetchFeaturedTags } from '../../actions/featured_tags';
 import {  expandAccountDirectTimeline} from '../../actions/timelines';
 import { LoadingIndicator } from '../../components/loading_indicator';
 import StatusList from '../../components/status_list';
-import Column from '../ui/components/column';
 import HeaderContainer from './containers/header_container';
 
 
@@ -43,13 +44,14 @@ const mapStateToProps = (state, { params: { acct, id, tagged } }) => {
 
   return {
     accountId,
+    account: state.getIn(['accounts', accountId]),
     remote: !!(state.getIn(['accounts', accountId, 'acct']) !== state.getIn(['accounts', accountId, 'username'])),
     remoteUrl: state.getIn(['accounts', accountId, 'url']),
     isAccount: !!state.getIn(['accounts', accountId]),
-    statusIds: state.getIn(['timelines', `account:${accountId}:with_replies`, 'items'], emptyList),
+    statusIds: state.getIn(['timelines', `account_direct:${accountId}`, 'items'], emptyList),
     featuredStatusIds: ImmutableList(),
-    isLoading: state.getIn(['timelines', `account:${accountId}:with_replies`, 'isLoading']),
-    hasMore: state.getIn(['timelines', `account:${accountId}:with_replies`, 'hasMore']),
+    isLoading: state.getIn(['timelines', `account_direct:${accountId}`, 'isLoading']),
+    hasMore: state.getIn(['timelines', `account_direct:${accountId}`, 'hasMore']),
     suspended: state.getIn(['accounts', accountId, 'suspended'], false),
     hidden: getAccountHidden(state, accountId),
     blockedBy: state.getIn(['relationships', accountId, 'blocked_by'], false),
@@ -74,6 +76,7 @@ class AccountTimeline extends ImmutablePureComponent {
       tagged: PropTypes.string,
     }).isRequired,
     accountId: PropTypes.string,
+    account: PropTypes.object,
     dispatch: PropTypes.func.isRequired,
     statusIds: ImmutablePropTypes.list,
     featuredStatusIds: ImmutablePropTypes.list,
@@ -121,7 +124,7 @@ class AccountTimeline extends ImmutablePureComponent {
   };
 
   render () {
-    const { statusIds, featuredStatusIds, isLoading, hasMore, blockedBy, suspended, isAccount, hidden, multiColumn, remote, remoteUrl } = this.props;
+    const { account, statusIds, featuredStatusIds, isLoading, hasMore, blockedBy, suspended, isAccount, hidden, multiColumn, remote, remoteUrl } = this.props;
     const { signedIn } = this.props.identity;
 
     if (isLoading && statusIds.isEmpty()) {
@@ -156,8 +159,11 @@ class AccountTimeline extends ImmutablePureComponent {
 
     return (
 
-      <Column bindToDocument={!multiColumn} icon='thumb-tack' heading='-' ref={this.setRef}>
-        <ColumnBackButtonSlim />
+      <Column bindToDocument={!multiColumn}>
+        <ColumnHeader
+          withBackButton
+          title={account ? <DisplayNameSimple account={account} /> : null}
+        />
         <StatusList
           prepend={<HeaderContainer accountId={this.props.accountId} hideTabs={forceEmptyState} />}
           alwaysPrepend

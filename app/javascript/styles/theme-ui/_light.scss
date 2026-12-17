@@ -1,15 +1,13 @@
 // theme-ui -- light-bundle overrides
 
-// Loaded only by theme-ui-light.scss, after _tokens.scss. Everything
-// colour-related that differs between the two bundles already comes from
-// mastodon-light/_brand.scss through the token mapping there; what is left
-// here is the light artwork and the few Bird-UI-only variables that have no
-// Mastodon token to resolve through.
+// Loaded after _tokens.scss and applied only in the light colour scheme.
+// Everything colour-related that differs between the schemes already comes
+// from mastodon-light/_brand.scss through the token mapping there; what is
+// left here is the light artwork and the few Bird-UI-only variables that have
+// no Mastodon token to resolve through. The doubled attribute keeps it ahead
+// of _tokens.scss's scheme-agnostic list.
 
-:root,
-[data-color-scheme='light'],
-[data-color-scheme='dark'],
-html:not([data-color-scheme]) {
+[data-color-scheme='light'][data-color-scheme='light'] {
   --logo: url('../../images/theme/m_logo_light.png');
   --theme-wordmark: url('../../images/theme/wordmark_light.png');
   --theme-wallpaper: url('../../images/theme/bg_light.png');
@@ -23,11 +21,21 @@ html:not([data-color-scheme]) {
   --color-mention: var(--color-bg-brand-base);
 }
 
-// The compositional pane's footer sits directly over the wallpaper photo (no
+// The navigation panel's footer sits directly over the wallpaper photo (no
 // opaque panel behind it here) and --color-text-secondary is dark in the
-// light bundle -- illegible against the photo's darker regions. Force it
+// light scheme -- illegible against the photo's darker regions. Force it
 // white instead of touching the photo itself.
-.columns-area__panels__pane--compositional footer,
-.columns-area__panels__pane--compositional footer a {
-  color: #fff;
+// The right-hand column's copy of the same links (Whippy Edition) sits over
+// the photo too.
+[data-color-scheme='light'] ._feat_navigation_panel__root[data-mode='static'],
+[data-color-scheme='light'] ._comp_columns_area__sidebarFooter {
+  ._feat_navigation_panel__footer,
+  ._feat_navigation_panel__footer h2,
+  ._feat_navigation_panel__footer a,
+  ._feat_navigation_panel_footer_links__root,
+  ._feat_navigation_panel_footer_links__root h2,
+  ._feat_navigation_panel_footer_links__root a {
+    color: #fff;
+    text-shadow: 0 0 4px rgb(0 0 0 / 60%);
+  }
 }

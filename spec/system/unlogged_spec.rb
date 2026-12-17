@@ -12,6 +12,8 @@ RSpec.describe 'UnloggedBrowsing', :js, :streaming do
   it 'loads the home page' do
     expect(subject).to have_css('div.app-holder')
 
-    expect(subject).to have_css('main.columns-area__panels__main')
+    expect(subject).to have_css('nav')
+    expect(subject).to have_css('main')
+    # Whippy Edition: no Explore page, so no check for its heading
   end
 end

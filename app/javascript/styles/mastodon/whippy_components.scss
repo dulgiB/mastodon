@@ -1,0 +1,303 @@
+// Whippy Edition components that have no upstream counterpart: the archive
+// column, the media viewer's post panel and a few fork-only controls. Kept
+// out of components.scss so upstream merges never touch them.
+
+@use 'variables' as *;
+
+.batch-table__row .media-gallery {
+  max-height: 500px;
+}
+
+.media-modal--with-source-status {
+  // Declared before the query that swaps them, or they would win over it.
+  .media-modal__status-toggle {
+    display: none;
+  }
+
+  .media-modal__status-menu {
+    display: inline-flex;
+  }
+
+  @media screen and (width >= 1024px) {
+    // Declared on the modal, not on the panel: the picture area reads it too,
+    // and a sibling's custom property is out of its reach.
+    --media-modal-status-width: 400px;
+
+    .media-modal__closer,
+    .media-modal__navigation {
+      inset-inline-end: var(--media-modal-status-width);
+    }
+
+    .media-modal__status {
+      display: flex;
+    }
+
+    .media-modal__overlay .picture-in-picture__footer {
+      display: none;
+    }
+
+    .media-modal__status-toggle {
+      display: inline-flex;
+
+      .icon {
+        width: 32px;
+        height: 32px;
+      }
+    }
+
+    .media-modal__status-menu {
+      display: none;
+    }
+  }
+
+  &.media-modal--source-status-collapsed {
+    @media screen and (width >= 1024px) {
+      --media-modal-status-width: 0px;
+
+      .media-modal__status {
+        display: none;
+      }
+
+      .media-modal__overlay .picture-in-picture__footer {
+        display: flex;
+      }
+    }
+  }
+}
+
+.media-modal__status {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: var(--media-modal-status-width, 400px);
+  z-index: 100;
+  display: none;
+  flex-direction: column;
+  background: var(--color-bg-primary);
+  border-inline-start: 1px solid var(--color-border-primary);
+
+  // The panel holds the post page's own thread, so it only has to give it the
+  // room to scroll in; everything inside is styled as it is on that page.
+  // A column keeps its scrollbar at all times so its content does not shift
+  // when one appears, but a short thread beside a picture is just a bar with
+  // nothing to scroll: show it only when there is somewhere to go.
+  .scrollable {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .loading-indicator {
+    margin: auto;
+  }
+}
+
+// The filter picker borrows the emoji picker's list, which is a fixed 270px
+// box that always shows a scrollbar. With only a filter or two (or none yet)
+// that leaves an empty scroll track, so size it to its items instead.
+.select-filter__results {
+  height: auto;
+  overflow-y: auto;
+}
+
+.archive-timeline__groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 15px 0;
+  border: 1px solid var(--color-border-primary);
+  border-top: 0;
+  border-bottom: 0;
+  background: var(--surface-background-color, transparent);
+
+  // The picker row right below supplies the bottom border; tuck its top
+  // padding up so the chips and dropdown read as one control.
+  & + .archive-timeline__picker {
+    padding-top: 8px;
+  }
+
+  &__chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 4px 12px;
+    border: 1px solid var(--color-border-primary);
+    border-radius: 99px;
+    background: transparent;
+    color: var(--color-text-secondary);
+    font: inherit;
+    font-size: 13px;
+    line-height: 20px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      color 0.15s ease;
+
+    &:hover {
+      border-color: var(--color-border-brand);
+      color: var(--color-text-primary);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-text-brand);
+      outline-offset: 2px;
+    }
+
+    &[aria-pressed='true'] {
+      border-color: var(--color-bg-brand-base);
+      background: var(--color-bg-brand-base);
+      color: var(--color-text-on-brand-base);
+      font-weight: 500;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+}
+
+.archive-timeline__picker {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 15px;
+  border: 1px solid var(--color-border-primary);
+  border-top: 0;
+  background: var(--surface-background-color, transparent);
+  flex: 0 0 auto;
+
+  &__select {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--color-text-primary);
+    background: transparent;
+    border: 1px solid var(--color-border-primary);
+    border-radius: 4px;
+    padding: 6px 8px;
+
+    // The open list is drawn by the browser on its own (light) surface but
+    // inherits the select's text color, which is near-white in dark themes.
+    // Paint the options from the theme so the list reads in either scheme.
+    option {
+      background-color: var(--color-bg-primary);
+      color: var(--color-text-primary);
+    }
+
+    option:disabled {
+      color: var(--color-text-tertiary);
+    }
+  }
+
+  &__arrow {
+    flex: 0 0 auto;
+  }
+
+  &__order {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    border: 0;
+    background: transparent;
+    color: var(--color-text-primary);
+    cursor: pointer;
+    font-size: 13px;
+    white-space: nowrap;
+    padding: 6px 8px;
+
+    &:hover {
+      color: var(--color-text-secondary);
+    }
+
+    .icon {
+      width: 16px;
+      height: 16px;
+    }
+  }
+}
+
+// Keeps the episode picker, search box, and find-next/no-matches hint
+// reachable while scrolling through a (potentially long) episode, rather
+// than scrolling away with the posts below — same pattern as
+// .tabs-bar__wrapper. `top: 0` sticks relative to whichever actually
+// scrolls: the column's own .scrollable in multi-column layout, or the
+// document itself when bindToDocument is true (single-column layout),
+// where this sits below the fixed .ui__navigation-bar's reserved space
+// rather than under it.
+.archive-timeline__header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  flex: 0 0 auto;
+  background: var(--color-bg-primary);
+}
+
+.archive-timeline__find-next {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 15px;
+  border: 1px solid var(--color-border-primary);
+  border-top: 0;
+  background: var(--surface-background-color, transparent);
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  flex: 0 0 auto;
+}
+
+// The search input reuses the .search__input class (styled per theme, same
+// as the global search box in the top-right panel) so its background stays
+// in sync with whatever look the active theme gives that box. Its normal
+// left padding reserves room for the global search box's icon, which this
+// one doesn't render, so that space is given back here. The extra `input`
+// type selector (beyond just matching on class, as the per-theme rules
+// this overrides do) is needed to outrank those rules regardless of load
+// order, since they're otherwise the same specificity.
+.archive-timeline__search input.search__input {
+  padding-inline-start: 20px;
+}
+
+// The active match's "3/10" position and the previous/next-match arrows,
+// sitting inside the search box's own row between the input and Cancel
+// (see ColumnSearchHeader's `trailing`) the way a code editor's find bar
+// does — rather than on a row of their own, which made the sticky header
+// noticeably taller.
+.archive-timeline__search-nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+
+  &__arrow {
+    flex: 0 0 auto;
+  }
+}
+
+.archive-timeline__match-count {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+// Marks every occurrence of the active search query within a status's
+// content, via the CSS Custom Highlight API rather than an inserted
+// element — see features/archive_timeline/util/highlight.js for why
+// (status content there is real React-managed DOM, not raw HTML).
+::highlight(archive-timeline-match) {
+  background-color: color-mix(
+    in oklab,
+    var(--color-text-warning) 55%,
+    transparent
+  );
+}
+
+.column-search-header .link-button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}

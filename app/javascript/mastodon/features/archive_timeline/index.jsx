@@ -11,16 +11,15 @@ import { connect } from 'react-redux';
 
 import { debounce } from 'lodash';
 
-import InventoryIcon from '@/material-icons/400-24px/inventory_2.svg?react';
 import KeyboardArrowDownIcon from '@/material-icons/400-24px/keyboard_arrow_down.svg?react';
 import KeyboardArrowUpIcon from '@/material-icons/400-24px/keyboard_arrow_up.svg?react';
 import { injectIntl } from '@/mastodon/components/intl';
 import { clearTimeline, expandArchiveTimeline, expandArchiveTimelineAround, expandArchiveTimelineFromStart, expandArchiveTimelinePrev } from 'mastodon/actions/timelines';
 import api from 'mastodon/api';
 import { compareId } from 'mastodon/compare_id';
-import Column from 'mastodon/components/column';
-import ColumnHeader from 'mastodon/components/column_header';
-import { ColumnSearchHeader } from 'mastodon/components/column_search_header';
+import { Column } from 'mastodon/components/column';
+import { ColumnHeader } from 'mastodon/components/column_header';
+import { ColumnSearchHeader } from 'mastodon/components/column/search_header';
 import { IconButton } from 'mastodon/components/icon_button';
 import { identityContextPropShape, withIdentity } from 'mastodon/identity_context';
 import { WithRouterPropTypes } from 'mastodon/utils/react_router';
@@ -246,7 +245,7 @@ class ArchiveTimeline extends PureComponent {
   }
 
   scrollToActiveMatch = (statusId, attempt = 0, flash = true) => {
-    const container = this.column?.node;
+    const container = this.node;
     const target = container?.querySelector(`[data-id="${CSS.escape(statusId)}"]`);
 
     if (target) {
@@ -278,7 +277,7 @@ class ArchiveTimeline extends PureComponent {
       this.highlightRaf = null;
 
       const query = this.state.query.trim();
-      applyHighlight(this.column?.node, query.length >= 2 ? query : '');
+      applyHighlight(this.node, query.length >= 2 ? query : '');
     });
   };
 
@@ -295,13 +294,11 @@ class ArchiveTimeline extends PureComponent {
     this.highlightObserver.observe(node, { childList: true, subtree: true });
   }
 
+  // Column no longer takes a ref in Mastodon 5, so a wrapper with
+  // display: contents gives the search its DOM node without adding a box.
   setRef = c => {
-    this.column = c;
-    this.observeHighlightTarget(c?.node);
-  };
-
-  handleHeaderClick = () => {
-    this.column.scrollTop();
+    this.node = c;
+    this.observeHighlightTarget(c);
   };
 
   // preserveSearch (set by the prev/next arrows, not the episode dropdown —
@@ -554,10 +551,7 @@ class ArchiveTimeline extends PureComponent {
       return (
         <Column>
           <ColumnHeader
-            icon='archive'
-            iconComponent={InventoryIcon}
             title={intl.formatMessage({ id: 'archive_timeline.title', defaultMessage: 'Archive' })}
-            multiColumn={multiColumn}
           />
           <div className='scrollable scrollable--flex'>
             <div className='empty-column-indicator'>
@@ -572,10 +566,7 @@ class ArchiveTimeline extends PureComponent {
       return (
         <Column>
           <ColumnHeader
-            icon='archive'
-            iconComponent={InventoryIcon}
             title={intl.formatMessage({ id: 'archive_timeline.title', defaultMessage: 'Archive' })}
-            multiColumn={multiColumn}
           />
         </Column>
       );
@@ -618,17 +609,14 @@ class ArchiveTimeline extends PureComponent {
     ) : null;
 
     return (
-      <Column bindToDocument={!multiColumn} ref={this.setRef} label={title}>
+      <Column bindToDocument={!multiColumn} label={title}>
+        <div ref={this.setRef} style={{ display: 'contents' }}>
         {/* Sticky as one unit so the picker/search/hint rows stay reachable
             while scrolling through a (potentially long) episode, rather than
             scrolling away with the posts — see .archive-timeline__header. */}
         <div className='archive-timeline__header'>
           <ColumnHeader
-            icon='archive'
-            iconComponent={InventoryIcon}
             title={headerTitle}
-            onClick={this.handleHeaderClick}
-            multiColumn={multiColumn}
           />
 
           {archives.length > 0 && (
@@ -707,6 +695,7 @@ class ArchiveTimeline extends PureComponent {
           <title>{title}</title>
           <meta name='robots' content='noindex' />
         </Helmet>
+        </div>
       </Column>
     );
   }
