@@ -33,7 +33,8 @@ RSpec.describe 'Log out' do
         .to have_css('body', class: 'app-body')
 
       within 'nav' do
-        click_on frontend_translations('tabs_bar.account')
+        # Whippy Edition: sign out sits in the sidebar's "More" menu
+        click_on frontend_translations('navigation_bar.more')
       end
 
       click_on frontend_translations('navigation_bar.sign_out')
