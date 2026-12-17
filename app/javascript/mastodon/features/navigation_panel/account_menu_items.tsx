@@ -188,6 +188,103 @@ export const AccountMenuItems: React.FC<{
   );
 };
 
+// Whippy Edition: the sidebar lists profile, settings, liked and saved posts
+// as menu items of its own, so its "More" menu holds only the rest
+// (collections included, which see little use here).
+export const SidebarMoreMenuItems: React.FC = () => {
+  const dispatch = useAppDispatch();
+  const { accountId, permissions } = useIdentity();
+  const account = useAccount(accountId);
+
+  const confirmLogout = useCallback(() => {
+    dispatch(openModal({ modalType: 'CONFIRM_LOG_OUT', modalProps: {} }));
+  }, [dispatch]);
+
+  if (!accountId) {
+    return null;
+  }
+
+  const accountBasePath = `/@${account?.acct}`;
+
+  return (
+    <>
+      <AnnualReportMenuItem />
+
+      <MenuItemLink
+        to={`${accountBasePath}/collections`}
+        icon={CirclesFourIcon}
+      >
+        <FormattedMessage
+          id='navigation_bar.collections'
+          defaultMessage='Collections'
+        />
+      </MenuItemLink>
+
+      <MenuItemDivider />
+
+      <MenuItemGroup
+        label={
+          <FormattedMessage
+            id='navigation_bar.relationships'
+            defaultMessage='Relationships'
+          />
+        }
+      >
+        <MenuItemLink to={`${accountBasePath}/followers`} icon={HandWavingIcon}>
+          <FormattedMessage
+            id='navigation_bar.followers'
+            defaultMessage='Followers'
+          />
+        </MenuItemLink>
+
+        <MenuItemLink to={`${accountBasePath}/following`} icon={UsersThreeIcon}>
+          <FormattedMessage
+            id='navigation_bar.following'
+            defaultMessage='Following'
+          />
+        </MenuItemLink>
+
+        <MenuItemLink to='/mutes' icon={BellSlashIcon}>
+          <FormattedMessage id='navigation_bar.muted' defaultMessage='Muted' />
+        </MenuItemLink>
+
+        <MenuItemLink to='/blocks' icon={ProhibitIcon}>
+          <FormattedMessage
+            id='navigation_bar.blocked'
+            defaultMessage='Blocked'
+          />
+        </MenuItemLink>
+      </MenuItemGroup>
+
+      {canManageArchives(permissions) && (
+        <>
+          <MenuItemDivider />
+
+          <MenuItemLink as='a' href='/admin/archives' icon={ArchiveIcon}>
+            <FormattedMessage
+              id='navigation_bar.manage_archives'
+              defaultMessage='Manage archives'
+            />
+          </MenuItemLink>
+        </>
+      )}
+
+      <MenuItemDivider />
+
+      <AccountSwitcherItems />
+
+      <MenuItemDivider />
+
+      <MenuItem onClick={confirmLogout} icon={SignOutIcon}>
+        <FormattedMessage
+          id='navigation_bar.sign_out'
+          defaultMessage='Sign Out'
+        />
+      </MenuItem>
+    </>
+  );
+};
+
 const disableActiveLinkState = () => false;
 
 const ProfileMenuItem: React.FC = () => {

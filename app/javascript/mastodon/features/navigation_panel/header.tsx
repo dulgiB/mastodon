@@ -13,6 +13,7 @@ import {
 
 import { Button, IconButton } from '@/mastodon/components/button';
 import { IconLogo } from '@/mastodon/components/logo';
+import { Search } from '@/mastodon/components/search';
 import { useIdentity } from '@/mastodon/identity_context';
 import { customAppIcon, domain, title } from '@/mastodon/initial_state';
 import { openNewComposer } from '@/mastodon/reducers/slices/composer';
@@ -22,7 +23,7 @@ import { useAppDispatch } from '@/mastodon/store';
 import { getNavigationSkipLinkId } from '../ui/components/skip_links';
 
 import classes from './header.module.scss';
-import { MiniNav } from './mini_nav';
+import { SidebarProfileCard } from './sidebar_account';
 
 export const NavigationHeader: React.FC<{
   siteName?: string;
@@ -31,6 +32,7 @@ export const NavigationHeader: React.FC<{
   mode: 'slide-out' | 'static';
   onToggleCollapsed?: () => void;
   shouldFocusToggleButtonRef?: React.RefObject<boolean>;
+  showSearch?: boolean;
 }> = ({
   siteName,
   multiColumn,
@@ -38,6 +40,7 @@ export const NavigationHeader: React.FC<{
   mode,
   onToggleCollapsed,
   shouldFocusToggleButtonRef,
+  showSearch = true,
 }) => {
   const { signedIn } = useIdentity();
   const dispatch = useAppDispatch();
@@ -78,7 +81,15 @@ export const NavigationHeader: React.FC<{
 
       {signedIn && mode === 'static' && (
         <>
-          <MiniNav />
+          {/* Whippy Edition: the search field sits here only when there is
+              no right-hand column to hold it, and the account shows as a
+              card rather than an avatar button with a menu. */}
+          {showSearch && (
+            <div className={classes.search}>
+              <Search singleColumn context='sidebar' />
+            </div>
+          )}
+          <SidebarProfileCard />
 
           <Button
             leadingIcon={PenNibIcon}

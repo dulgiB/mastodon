@@ -68,3 +68,34 @@
     border-radius: 0;
   }
 }
+
+// Whippy Edition: the right-hand column with the search field and the
+// server links. It only appears once the free space beside the main column
+// can hold it (the rightColumn breakpoint in hooks/useBreakpoint.ts).
+.sidebar {
+  display: none;
+
+  @media (width >= 1200px) {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    grid-row: 1;
+    grid-column: 3;
+    align-self: start;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 350px;
+    height: 100vh;
+    height: 100dvh;
+    padding: var(--space-4) var(--space-6);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
+
+.sidebarFooter {
+  margin-top: auto;
+  padding-top: var(--space-6);
+  padding-inline: var(--space-2);
+}
