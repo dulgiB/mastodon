@@ -1,7 +1,4 @@
 ---
-# Whippy Edition: Korean for strings Mastodon 5.0 added that Crowdin has not
-# translated yet. Upstream ko.yml stays untouched so that the next version
-# merges cleanly; once upstream carries a key, drop it from here.
 ko:
   accounts:
     api_errors:
@@ -29,9 +26,27 @@ ko:
     confirm_username: 사용자명 확인
     confirm_username_hint_html: 삭제할 계정을 확인하려면 <code>%{username}</code>을(를) 입력하세요
     title: "%{acct} 계정 삭제"
+  devise:
+    mailer:
+      two_factor_disabled:
+        subtitle: 계정의 2단계 인증이 꺼졌습니다.
+      two_factor_enabled:
+        subtitle: 계정의 2단계 인증이 켜졌습니다.
+      two_factor_recovery_codes_changed:
+        subtitle: 이전 복구 코드는 무효가 되었고 새 코드가 만들어졌습니다.
+      webauthn_disabled:
+        extra: 이제 연결된 TOTP 앱이 만든 코드로만 로그인할 수 있습니다.
+      webauthn_enabled:
+        extra: 이제 보안 키로 로그인할 수 있습니다.
   disputes:
     strikes:
       appeal_handled_by: 이의 제기 처리자
+  doorkeeper:
+    authorizations:
+      require_reauth:
+        log_out_and_continue: 로그아웃하고 계속
+        prompt_html: 지금 <strong>%{handle}</strong>(으)로 로그인되어 있습니다. 계속하려면 로그아웃해야 합니다.
+        title: 다시 로그인 필요
   edit_profile:
     privacy_redesign_body: 팔로우와 팔로워 공개 여부는 이제 프로필에서 바로 정합니다.
   errors:
@@ -66,6 +81,18 @@ ko:
       other: 오늘 예약할 수 있는 게시물 %{count}개를 넘었습니다
     over_total_limit:
       other: 예약할 수 있는 게시물 %{count}개를 넘었습니다
+  simple_form:
+    labels:
+      defaults:
+        setting_color_scheme: 모드
+        setting_display_own_boosts: 내 부스트를 메인 피드에 표시
+        setting_display_own_posts: 내 게시물을 메인 피드에 표시
+        setting_show_stats_in_feed: 피드에 반응 수 표시
+        setting_split_default_privacy_discoverable: 내 게시물을 공개 피드와 검색 결과에 노출
+        setting_theme_color: 테마 색상
+        sign_in_token_resend: 보안 코드 다시 보내기
+      notification_emails:
+        moderation_suggestions: 자동 중재 제안이 있을 때
   unsubscriptions:
     create:
       user:
@@ -87,33 +114,3 @@ ko:
     inactive_sign_in_confirmation: 오랜만에 로그인하셨네요. 본인 확인을 위해 이메일로 보안 코드를 보냈습니다.
     inactive_sign_in_title: 보안 코드 확인
     invalid_sign_in_token: 잘못된 보안 코드입니다
-  simple_form:
-    labels:
-      defaults:
-        setting_color_scheme: 모드
-        setting_display_own_boosts: 내 부스트를 메인 피드에 표시
-        setting_display_own_posts: 내 게시물을 메인 피드에 표시
-        setting_show_stats_in_feed: 피드에 반응 수 표시
-        setting_split_default_privacy_discoverable: 내 게시물을 공개 피드와 검색 결과에 노출
-        setting_theme_color: 테마 색상
-        sign_in_token_resend: 보안 코드 다시 보내기
-      notification_emails:
-        moderation_suggestions: 자동 중재 제안이 있을 때
-  devise:
-    mailer:
-      two_factor_disabled:
-        subtitle: 계정의 2단계 인증이 꺼졌습니다.
-      two_factor_enabled:
-        subtitle: 계정의 2단계 인증이 켜졌습니다.
-      two_factor_recovery_codes_changed:
-        subtitle: 이전 복구 코드는 무효가 되었고 새 코드가 만들어졌습니다.
-      webauthn_disabled:
-        extra: 이제 연결된 TOTP 앱이 만든 코드로만 로그인할 수 있습니다.
-      webauthn_enabled:
-        extra: 이제 보안 키로 로그인할 수 있습니다.
-  doorkeeper:
-    authorizations:
-      require_reauth:
-        log_out_and_continue: 로그아웃하고 계속
-        prompt_html: 지금 <strong>%{handle}</strong>(으)로 로그인되어 있습니다. 계속하려면 로그아웃해야 합니다.
-        title: 다시 로그인 필요
