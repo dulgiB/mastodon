@@ -349,7 +349,6 @@ export const MediaModal = forwardRef<HTMLDivElement, MediaModalProps>(
           'media-modal--with-source-status': !!sourceStatusId,
           'media-modal--source-status-collapsed': statusCollapsed,
         })}
-        data-color-scheme='dark'
         ref={handleRef}
       >
         <animated.div
