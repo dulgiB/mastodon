@@ -66,8 +66,18 @@ services:
     environment:
       MASTODON_API_BASE_URL: https://test.xetead.quest
       TZ: Asia/Seoul
-    command: ['uv', 'run', '--frozen', '--no-dev', 'python', '-m', 'bot.main']
-    depends_on: [web_test]
+    # 재부팅 직후 web보다 먼저 뜨면 API가 502를 돌려 봇이 죽고, restart: always로 다시 뜰 때마다
+    # 구글 시트를 새로 읽어 분당 읽기 한도(429)에 걸린다. dockerd는 재부팅 때 depends_on 조건을
+    # 지키지 않으므로, web 헬스 체크가 통과할 때까지 컨테이너 안에서 기다렸다가 봇을 띄운다.
+    command:
+      - sh
+      - -c
+      - |
+        until python3 -c "import urllib.request; urllib.request.urlopen('http://web_test:3001/health', timeout=5)" 2>/dev/null; do sleep 5; done
+        exec uv run --frozen --no-dev python -m bot.main
+    depends_on:
+      web_test:
+        condition: service_healthy
     networks: [internal, external]
 
   nginx:
