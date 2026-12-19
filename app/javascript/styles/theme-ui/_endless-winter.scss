@@ -40,6 +40,13 @@
   // does not re-point; lift it off the new background instead.
   --color-dark: color-mix(in oklab, var(--color-bg-primary), white 6%);
 
+  // The rest of Bird UI's fixed navy greys: the search pill (--color-mud),
+  // the hairline round avatar and outline buttons (--color-outer-space) and
+  // the suggestions menu (--color-suggest-bg). Same lightness, red cast.
+  --color-mud: rgb(64 39 46 / 50%);
+  --color-outer-space: #5a4249;
+  --color-suggest-bg: #171112;
+
   // Part-3 artwork; the red wordmark matches the rose scale.
   --theme-wallpaper: url('../../images/theme/endless-winter/bg_dark.png');
   --theme-wordmark: url('../../images/theme/endless-winter/wordmark_dark.png');
