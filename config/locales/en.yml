@@ -2551,6 +2551,7 @@ en:
   themes:
     bird-ui: Mastodon Bird UI
     default: Whippy Edition custom theme
+    endless_winter: Endless Winter theme
     mastodon: Mastodon
   time:
     formats:

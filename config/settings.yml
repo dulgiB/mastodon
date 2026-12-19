@@ -20,7 +20,7 @@ defaults: &defaults
   postpone_confirmation_emails: false
   preview_sensitive_media: false
   noindex: true
-  theme: 'default'
+  theme: 'endless_winter'
   theme_color: 'indigo'
   thumbnail_description: ''
   trends: false
