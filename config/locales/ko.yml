@@ -2098,6 +2098,7 @@ ko:
     title: "%{domain} 도메인의 이용 약관에 변경 있음"
   themes:
     default: 모험의 시작 테마
+    endless_winter: 끝없는 겨울 테마
     mastodon: 마스토돈
   time:
     formats:
