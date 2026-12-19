@@ -1,0 +1,95 @@
+// theme-ui -- "끝없는 겨울" palette and artwork.
+
+// Light swaps the amber brand for the indigo the default theme uses in dark;
+// dark swaps that indigo for a rose red. The scale keeps upstream's
+// --color-indigo-* names because every Mastodon token is derived from them.
+// The red leans rose so it does not read as the error / delete red.
+
+// The selectors outrank mastodon-{light,dark}/_brand.scss
+// (:root:root:root:is(...)), theme-ui/_tokens.scss, theme-ui/_light.scss
+// and theme-ui/_xetead-tokens.scss.
+
+:root:root:root:root:is([data-color-scheme='dark'], :not([data-color-scheme])) {
+  --color-indigo-50: #fef2f3;
+  --color-indigo-100: #fde3e5;
+  --color-indigo-200: #fbc7cc;
+  --color-indigo-300: #f8a2aa;
+  --color-indigo-400: #f47c87;
+  --color-indigo-500: #f25c69;
+  --color-indigo-600: #dc4855;
+  --color-indigo-700: #c93a46;
+  --color-indigo-800: #a42d38;
+  --color-indigo-900: #7a222b;
+  --color-indigo-950: #4a141a;
+
+  // A near-neutral dark with a faint red cast, in place of the indigo-tinted
+  // #232337 -- it shows behind the column header, menus and modals.
+  --base-color-bg: #241c20;
+  --base-color-bg-desktop: #241c20;
+
+  // Links, hashtags and mentions: a deeper red than the scale's 300.
+  --base-color-fg-accent: var(--color-indigo-500);
+  --color-text-brand-soft: var(--color-indigo-400);
+  --color-text-status-links: var(--color-indigo-500);
+
+  // Settings / admin sidebar.
+  --color-bg-secondary: #3a1820;
+
+  // Bird UI's own fill for popouts, dropdowns and the like is a fixed indigo
+  // navy (#232543, bird-ui/variables/_colors.scss) that theme-ui/_tokens.scss
+  // does not re-point; lift it off the new background instead.
+  --color-dark: color-mix(in oklab, var(--color-bg-primary), white 6%);
+
+  // Part-3 artwork; the red wordmark matches the rose scale.
+  --theme-wallpaper: url('../../images/theme/endless-winter/bg_dark.png');
+  --theme-wordmark: url('../../images/theme/endless-winter/wordmark_dark.png');
+}
+
+:root:root:root:root[data-color-scheme='light'] {
+  --color-indigo-50: #f1f1fe;
+  --color-indigo-100: #e2e3fd;
+  --color-indigo-200: #c6c8fb;
+  --color-indigo-300: #a1a4f7;
+  --color-indigo-400: #8285f3;
+  --color-indigo-500: #7174ef;
+  --color-indigo-600: #686ced;
+  --color-indigo-700: #6064ec;
+  --color-indigo-800: #393dd0;
+  --color-indigo-900: #2f3193;
+  --color-indigo-950: #212359;
+
+  // A barely-indigo white in place of the beige #f9f6f0 / #f0eade / #e6dfd0.
+  --base-color-bg: #f3f3fc;
+  --base-color-bg-desktop: #f3f3fc;
+  --color-mud: #e9e9f4;
+  --color-border-primary: #dcdcee;
+
+  // The indigo base is dark enough for white text, unlike the amber.
+  --base-color-fg-on-accent: #fff;
+
+  // theme-ui/_light.scss points these at the brand base because the amber
+  // text colour was too pale; the indigo 800 reads well, so use it.
+  --color-accent: var(--color-indigo-800);
+  --color-ghost-button-text: var(--color-indigo-800);
+  --color-hashtag: var(--color-indigo-800);
+  --color-mention: var(--color-indigo-800);
+
+  // Part-3 artwork; the light wordmark is shared with the default theme.
+  --theme-wallpaper: url('../../images/theme/endless-winter/bg_light.png');
+
+  // The light artwork is denser than the default theme's, so the timeline
+  // card needs more body than theme-ui/_light.scss's 40% to stay readable.
+  --theme-column-tint: rgb(255 255 255 / 60%);
+}
+
+// Search field in the light scheme: Bird UI fills the pill with --color-mud
+// (bird-ui/components/_search.scss); give it the indigo tint instead of the
+// neutral mud.
+[data-color-scheme='light'] input._comp_search__search._comp_search__search {
+  background-color: color-mix(
+    in oklab,
+    var(--color-indigo-100) 85%,
+    transparent
+  );
+  border-color: var(--color-indigo-200);
+}

@@ -1,0 +1,15 @@
+// theme-ui -- "끝없는 겨울" (Act 1, part 3): the same stack as
+// theme-ui-auto.scss, with the part-3 palette and artwork laid on top.
+
+// Everything structural (Bird UI, the token mapping, the wallpaper and
+// wordmark boxes, the translucent card) is shared with the default theme;
+// only theme-ui/endless-winter differs, and it loads last so it wins.
+@use 'application';
+@use 'bird-ui';
+@use 'mastodon-light/brand' as light-brand;
+@use 'mastodon-dark/brand' as dark-brand;
+@use 'theme-ui';
+@use 'theme-ui/light';
+@use 'theme-ui/xetead';
+@use 'theme-ui/xetead-light';
+@use 'theme-ui/endless-winter';

@@ -1,4 +1,5 @@
 default: styles/theme-ui-auto.scss
+endless_winter: styles/theme-ui-endless-winter-auto.scss
 mastodon:
   path: styles/application.scss
   colors:
