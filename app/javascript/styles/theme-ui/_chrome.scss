@@ -119,6 +119,14 @@ body.layout-multiple-columns {
     padding-top: 8px;
   }
 
+  // The elbow in front of "Replied to ..." is drawn with core's border token,
+  // which is barely there against the translucent card. Give it the colour
+  // the action bar's reply/boost/favourite icons end up with: the dim icon
+  // colour at the action buttons' 0.7 opacity.
+  ._comp_status_prepend__replyIcon {
+    border-color: color-mix(in srgb, var(--color-dim) 70%, transparent);
+  }
+
   .column-link:focus-visible {
     border-color: var(--color-accent-dark);
   }
