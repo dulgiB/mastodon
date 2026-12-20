@@ -16,8 +16,9 @@ import { IconLogo } from '@/mastodon/components/logo';
 import { Search } from '@/mastodon/components/search';
 import { useIdentity } from '@/mastodon/identity_context';
 import { customAppIcon, domain, title } from '@/mastodon/initial_state';
-import { openNewComposer } from '@/mastodon/reducers/slices/composer';
+
 import { closeMobileMenu } from '@/mastodon/reducers/slices/navigation';
+import { useOpenNewPost } from '@/mastodon/features/compose/panel';
 import { useAppDispatch } from '@/mastodon/store';
 
 import { getNavigationSkipLinkId } from '../ui/components/skip_links';
@@ -52,10 +53,11 @@ export const NavigationHeader: React.FC<{
   const { signedIn } = useIdentity();
   const dispatch = useAppDispatch();
 
+  const openNewPost = useOpenNewPost(multiColumn);
   const openComposer = useCallback(() => {
     dispatch(closeMobileMenu());
-    dispatch(openNewComposer({ type: 'post' }));
-  }, [dispatch]);
+    openNewPost();
+  }, [dispatch, openNewPost]);
 
   const toggleButtonRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {

@@ -377,7 +377,11 @@ textarea.textarea {
 }
 
 // Whippy Edition: the composer laid into the page (compose/panel.tsx).
+// Shaped like the theme's other cards (content warnings, media, the
+// timeline banners): a 16px radius and a 1px inner outline, which Bird UI
+// themes colour with their --color-border.
 .panel {
   min-height: 270px;
-  border-radius: var(--radius-6);
+  border-radius: var(--radius-4);
+  box-shadow: inset 0 0 0 1px var(--color-border, var(--color-border-primary));
 }
