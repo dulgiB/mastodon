@@ -27,6 +27,7 @@ import {
   minimizeComposerToggle,
   openNewComposer,
   selectComposerIsChanged,
+  showComposer,
 } from '@/mastodon/reducers/slices/composer';
 import { useAppDispatch, useAppSelector } from '@/mastodon/store';
 import { includeMultiColumnPaths } from '@/mastodon/utils/react_router';
@@ -63,6 +64,7 @@ export const ComposeButton: React.FC<{
 }> = ({ inline = false }) => {
   const displayState = useAppSelector((state) => state.composer.displayState);
   const isMobile = useBreakpoint('openable');
+  const hasMobileMenu = useBreakpoint('mobileMenu');
   const isComposerChanged = useAppSelector(selectComposerIsChanged);
 
   const hasMobileFloatingActionButton = useHasMobileFloatingActionButton({
@@ -76,6 +78,27 @@ export const ComposeButton: React.FC<{
     useCallback(() => {
       dispatch(openNewComposer({ type: 'post' }));
     }, [dispatch]);
+
+  // Whippy Edition: a draft begun in the sidebar or right-hand column leaves
+  // the composer 'hidden', so when the window narrows to the phone layout the
+  // draft would fold away behind the New Post button. Open it instead, once,
+  // when this layout is entered; a composer the user minimised or closed here
+  // keeps its state.
+  const hadMobileMenuRef = useRef<boolean | null>(null);
+  useEffect(() => {
+    if (
+      inline &&
+      hasMobileMenu &&
+      hadMobileMenuRef.current !== true &&
+      displayState === 'hidden' &&
+      isComposerChanged
+    ) {
+      dispatch(showComposer());
+    }
+    hadMobileMenuRef.current = hasMobileMenu;
+    // Only entering the phone layout should open it, not later changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasMobileMenu]);
 
   const toggleMinimize = useCallback(() => {
     dispatch(minimizeComposerToggle());
@@ -145,7 +168,9 @@ export const ComposeButton: React.FC<{
     );
 
   useConfirmBeforePageClose(isComposerChanged && displayState !== 'hidden');
-  useBodyScrollLock(isShowing);
+  // Whippy Edition: see the `inline && !hasMobileMenu` check below.
+  const isPopupShowing = isShowing && (!inline || hasMobileMenu);
+  useBodyScrollLock(isPopupShowing);
 
   const rootRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -155,7 +180,7 @@ export const ComposeButton: React.FC<{
     }
 
     let inert = false;
-    if (isShowing) {
+    if (isPopupShowing) {
       inert = true;
     }
 
@@ -176,7 +201,7 @@ export const ComposeButton: React.FC<{
         }
       }
     };
-  }, [isShowing]);
+  }, [isPopupShowing]);
 
   const handleOverlayClick = useCallback(() => {
     dispatch(closeOrMinimizeComposer());
@@ -184,6 +209,14 @@ export const ComposeButton: React.FC<{
 
   const { signedIn } = useIdentity();
   if (!signedIn) {
+    return null;
+  }
+
+  // Whippy Edition: the bottom navigation bar this button sits in is hidden
+  // while the sidebar is still on screen, and the composer opens in the
+  // sidebar there (ui/components/columns_area). Showing the popup as well
+  // would lock the page behind an overlay nobody can see.
+  if (inline && !hasMobileMenu) {
     return null;
   }
 
