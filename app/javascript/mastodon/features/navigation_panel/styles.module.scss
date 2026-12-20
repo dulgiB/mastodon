@@ -30,6 +30,12 @@
   margin-inline: var(--space-6);
 }
 
+// Whippy Edition: the composer opened in the sidebar (two-panel layout).
+.composer {
+  margin-inline: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
 .loggedOutContent {
   margin-block-start: var(--space-7);
   margin-inline: var(--space-8);

@@ -66,6 +66,12 @@ interface NavigationPanelProps {
    * column on the right instead, so the sidebar leaves them out.
    */
   withRightColumn?: boolean;
+  /**
+   * Whippy Edition: the composer, when it is open in the sidebar of the
+   * two-panel layout. It sits below the header, in place of the New Post
+   * button, with the menu below it.
+   */
+  composer?: React.ReactNode;
 }
 
 export const NavigationPanel: React.FC<NavigationPanelProps> = (props) => {
@@ -97,6 +103,7 @@ const ExpandedNavigationPanel: React.FC<NavigationPanelProps> = ({
   onToggleCollapsed,
   shouldFocusToggleButtonRef,
   withRightColumn = false,
+  composer,
 }) => {
   const intl = useIntl();
   const { signedIn, permissions } = useIdentity();
@@ -176,7 +183,9 @@ const ExpandedNavigationPanel: React.FC<NavigationPanelProps> = ({
         shouldFocusToggleButtonRef={shouldFocusToggleButtonRef}
         mode={mode}
         showSearch={!withRightColumn}
+        composerOpen={!!composer}
       />
+      {composer && <div className={classes.composer}>{composer}</div>}
       {signedIn && (
         <>
           {transientSingleColumn && <TransientSingleColumnCallout />}

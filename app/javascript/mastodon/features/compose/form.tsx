@@ -32,6 +32,13 @@ interface ComposeFormProps {
   className?: string;
   noMinimize?: boolean;
   redirectOnSuccess?: boolean;
+  /**
+   * Whippy Edition: the form sits in the page (a sidebar or the right-hand
+   * column) rather than in a popup, so it is no dialog and Escape leaves it be.
+   */
+  inline?: boolean;
+  /** Whippy Edition: see ComposeFormHeader. */
+  closeOnlyToCancel?: boolean;
 }
 
 export const ComposeForm: React.FC<
@@ -42,12 +49,15 @@ export const ComposeForm: React.FC<
   className,
   noMinimize,
   redirectOnSuccess,
+  inline,
+  closeOnlyToCancel,
   ...props
 }) => {
   const visibility = useAppSelector(selectComposePrivacy);
 
   const { onEmojiPick, onSubmit } = useComposeHandlers({
     redirectOnSuccess,
+    closeOnEscape: !inline,
   });
 
   const titleId = useId();
@@ -56,7 +66,7 @@ export const ComposeForm: React.FC<
   return (
     <form
       {...props}
-      role='dialog'
+      role={inline ? undefined : 'dialog'}
       onSubmit={onSubmit}
       aria-labelledby={titleId}
       className={classNames(
@@ -66,7 +76,13 @@ export const ComposeForm: React.FC<
         visibility === 'direct' && classes.background,
       )}
     >
-      {!headless && <ComposeFormHeader id={titleId} noMinimize={noMinimize} />}
+      {!headless && (
+        <ComposeFormHeader
+          id={titleId}
+          noMinimize={noMinimize}
+          closeOnlyToCancel={closeOnlyToCancel}
+        />
+      )}
 
       <div className={classes.toolbar}>
         <ComposeVisibility className={classes.flexGrowWrap} />
@@ -102,8 +118,10 @@ const allowedAroundShortCode =
 
 function useComposeHandlers({
   redirectOnSuccess,
+  closeOnEscape = true,
 }: {
   redirectOnSuccess?: boolean;
+  closeOnEscape?: boolean;
 }) {
   const text = useAppSelector((state) => state.compose.get('text') as string);
 
@@ -111,6 +129,10 @@ function useComposeHandlers({
 
   const isModalOpen = useAppSelector((state) => state.modal.stack.size > 0);
   useEffect(() => {
+    if (!closeOnEscape) {
+      return;
+    }
+
     function escapeComposer(event: KeyboardEvent) {
       const key = normalizeKey(event.key);
       if (key !== 'escape' || isModalOpen) {
@@ -126,7 +148,7 @@ function useComposeHandlers({
     return () => {
       document.removeEventListener('keydown', escapeComposer);
     };
-  }, [dispatch, isModalOpen]);
+  }, [dispatch, isModalOpen, closeOnEscape]);
 
   const onEmojiPick: OnEmojiPick = useCallback(
     (emoji) => {
