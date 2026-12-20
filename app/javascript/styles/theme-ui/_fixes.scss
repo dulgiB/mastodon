@@ -80,6 +80,21 @@
   }
 }
 
+// The Markdown toggle in the composer footer (this fork's
+// features/compose/components/footer.tsx) shows its state only through
+// aria-pressed. Core marks a pressed tonal button with the inverted colours,
+// but Bird UI repaints every neutral tonal button as a transparent outline,
+// pressed or not, so here the toggle looked the same on and off. Give the
+// pressed state the dark fill back, hover included.
+._feat_compose__footer ._comp_button__base[aria-pressed='true'] {
+  &,
+  &:hover {
+    background: var(--color-bg-inverted);
+    box-shadow: none;
+    color: var(--color-text-inverted);
+  }
+}
+
 // SymbolLogo (components/logo.tsx) renders an empty <span> that this fork uses
 // in place of the stock Mastodon "M" in column headers -- it has no content of
 // its own, so without a background it draws nothing at all. Use the same
