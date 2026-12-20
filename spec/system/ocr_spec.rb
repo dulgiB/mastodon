@@ -22,7 +22,7 @@ RSpec.describe 'OCR', :attachment_processing, :inline_jobs, :js, :streaming do
       click_on frontend_translations('tabs_bar.publish')
     end
 
-    within('form[role="dialog"]') do
+    within('form:has(textarea)') do
       attach_file(file_fixture('text.png')) do
         click_on(frontend_translations('upload_button.label'))
       end
