@@ -100,7 +100,7 @@ export const ColumnsArea: React.FC<{
         {withRightColumn && (
           <aside className={classes.sidebar}>
             <Search singleColumn context='sidebar' />
-            <ComposePanel className={classes.sidebarComposer} />
+            <ComposePanel permanent className={classes.sidebarComposer} />
             <footer className={classes.sidebarFooter}>
               <FooterLinks />
             </footer>

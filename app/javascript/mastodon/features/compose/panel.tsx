@@ -15,9 +15,11 @@ import classes from './styles.module.scss';
  * two-panel layout once a post or reply is started. The reply preview,
  * the title and the close button come with the form as in the popup.
  */
-export const ComposePanel: React.FC<{ className?: string }> = ({
-  className,
-}) => {
+export const ComposePanel: React.FC<{
+  className?: string;
+  /** The right-hand column, where the composer is always shown. */
+  permanent?: boolean;
+}> = ({ className, permanent }) => {
   const { signedIn } = useIdentity();
   const isComposerChanged = useAppSelector(selectComposerIsChanged);
 
@@ -31,6 +33,7 @@ export const ComposePanel: React.FC<{ className?: string }> = ({
     <ComposeForm
       inline
       noMinimize
+      closeOnlyToCancel={permanent}
       className={classNames(classes.panel, className)}
     />
   );

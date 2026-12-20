@@ -37,6 +37,8 @@ interface ComposeFormProps {
    * column) rather than in a popup, so it is no dialog and Escape leaves it be.
    */
   inline?: boolean;
+  /** Whippy Edition: see ComposeFormHeader. */
+  closeOnlyToCancel?: boolean;
 }
 
 export const ComposeForm: React.FC<
@@ -48,6 +50,7 @@ export const ComposeForm: React.FC<
   noMinimize,
   redirectOnSuccess,
   inline,
+  closeOnlyToCancel,
   ...props
 }) => {
   const visibility = useAppSelector(selectComposePrivacy);
@@ -73,7 +76,13 @@ export const ComposeForm: React.FC<
         visibility === 'direct' && classes.background,
       )}
     >
-      {!headless && <ComposeFormHeader id={titleId} noMinimize={noMinimize} />}
+      {!headless && (
+        <ComposeFormHeader
+          id={titleId}
+          noMinimize={noMinimize}
+          closeOnlyToCancel={closeOnlyToCancel}
+        />
+      )}
 
       <div className={classes.toolbar}>
         <ComposeVisibility className={classes.flexGrowWrap} />
