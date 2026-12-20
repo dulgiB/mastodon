@@ -69,11 +69,21 @@ const selectComposeFormTitle = createAppSelector(
 export const ComposeFormHeader: React.FC<{
   id?: string;
   noMinimize?: boolean;
-}> = ({ id, noMinimize }) => {
+  /**
+   * Whippy Edition: the composer stays in the page (the right-hand column),
+   * so there is nothing to close for a new post. The button is only shown
+   * to back out of a reply, an edit or a message.
+   */
+  closeOnlyToCancel?: boolean;
+}> = ({ id, noMinimize, closeOnlyToCancel }) => {
   const intl = useIntl();
   const dispatch = useAppDispatch();
   const titleMessage = useAppSelector(selectComposeFormTitle);
   const isMinimized = useAppSelector(selectIsMinimized);
+  const isNewPost = useAppSelector(
+    (state) => selectComposeType(state) === 'post' && !state.compose.get('id'),
+  );
+  const showClose = !closeOnlyToCancel || !isNewPost;
 
   const onClose = useCallback(() => {
     dispatch(closeComposer());
@@ -109,15 +119,17 @@ export const ComposeFormHeader: React.FC<{
         </IconButton>
       )}
 
-      <IconButton
-        icon={XIcon}
-        variant='ghost'
-        size='sm'
-        onClick={onClose}
-        tooltipPlacement='top'
-      >
-        <FormattedMessage id='lightbox.close' defaultMessage='Close' />
-      </IconButton>
+      {showClose && (
+        <IconButton
+          icon={XIcon}
+          variant='ghost'
+          size='sm'
+          onClick={onClose}
+          tooltipPlacement='top'
+        >
+          <FormattedMessage id='lightbox.close' defaultMessage='Close' />
+        </IconButton>
+      )}
     </header>
   );
 };

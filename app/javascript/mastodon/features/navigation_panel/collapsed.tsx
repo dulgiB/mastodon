@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 
 import { defineMessages, FormattedMessage, useIntl } from 'react-intl';
 
@@ -18,13 +18,12 @@ import {
 
 import { IconButton } from '@/mastodon/components/button';
 import { FOCUS_TARGET } from '@/mastodon/components/navigation_focus_target';
+import { useOpenNewPost } from '@/mastodon/features/compose/panel';
 import { useIdentity } from '@/mastodon/identity_context';
 import {
   canManageReports,
   canViewAdminDashboard,
 } from '@/mastodon/permissions';
-import { openNewComposer } from '@/mastodon/reducers/slices/composer';
-import { useAppDispatch } from '@/mastodon/store';
 
 import { getNavigationSkipLinkId } from '../ui/components/skip_links';
 
@@ -56,15 +55,12 @@ export const CollapsedNavigationPanel: React.FC<{
 }> = ({ multiColumn, onToggleCollapsed, shouldFocusToggleButtonRef }) => {
   const intl = useIntl();
   const { signedIn, permissions } = useIdentity();
-  const dispatch = useAppDispatch();
   const isManager = canManageReports(permissions);
   const isAdmin = canViewAdminDashboard(permissions);
   const followRequestsCount = useFollowRequestsCount({ fetch: signedIn });
   const hasFollowRequests = followRequestsCount > 0;
 
-  const openComposer = useCallback(() => {
-    dispatch(openNewComposer({ type: 'post' }));
-  }, [dispatch]);
+  const openComposer = useOpenNewPost(multiColumn);
 
   const toggleButtonRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {

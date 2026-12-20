@@ -76,6 +76,13 @@
   background: var(--color-bg-primary);
   border-inline-start: 1px solid var(--color-border-primary);
 
+  // In 5.0 the embedded thread no longer comes in a .scrollable wrapper, so
+  // the panel grew with the thread and the whole overlay scrolled instead.
+  // The panel is the scroll box now; .scrollable below still covers a thread
+  // that brings its own.
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
   // The panel holds the post page's own thread, so it only has to give it the
   // room to scroll in; everything inside is styled as it is on that page.
   // A column keeps its scrollbar at all times so its content does not shift
