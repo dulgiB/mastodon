@@ -11,6 +11,7 @@ import { MobileNavigation } from '@/mastodon/features/navigation_panel/mobile_na
 import { useScrollSensor } from '@/mastodon/hooks/useScrollSensor';
 import { useStorageState } from '@/mastodon/hooks/useStorage';
 import { useIdentity } from '@/mastodon/identity_context';
+import { selectComposerIsChanged } from '@/mastodon/reducers/slices/composer';
 import { useAppSelector } from '@/mastodon/store';
 import { Footer } from 'mastodon/features/custom_homepage/components/footer';
 
@@ -47,11 +48,16 @@ export const ColumnsArea: React.FC<{
   // Whippy Edition: in the single-column layout the composer is no popup.
   // With the right-hand column it always shows there, under the search field;
   // without it, it opens in the sidebar, which expands if it was collapsed.
-  // Phones and the multi-column layout keep the popup.
+  // A draft begun in the right-hand column never opens the composer, so the
+  // sidebar also opens it for a draft when the window narrows; it can only be
+  // closed by discarding the draft, which clears it. Phones and the
+  // multi-column layout keep the popup.
   const isComposerOpen = useAppSelector(
     (state) => state.composer.displayState !== 'hidden',
   );
-  const isSidebarComposerOpen = !isMobile && !withRightColumn && isComposerOpen;
+  const isComposerChanged = useAppSelector(selectComposerIsChanged);
+  const isSidebarComposerOpen =
+    !isMobile && !withRightColumn && (isComposerOpen || isComposerChanged);
   const isSingleColumnSidebarCollapsed =
     isSidebarCollapsed && !isSidebarComposerOpen;
 
