@@ -154,8 +154,12 @@ export const Status: React.FC<StatusProps> = ({
     handlers,
   };
 
-  const isHidden =
-    (!filterDisabled && isFiltered) || (!!status.spoiler_text && status.hidden);
+  const isFilterHidden = !filterDisabled && isFiltered;
+  const isHidden = isFilterHidden || (!!status.spoiler_text && status.hidden);
+  // Whippy Edition: a content warning collapses the post, as in 4.x, rather
+  // than blurring it in place: it is mostly used to keep long text out of
+  // the timeline. A filter warning still blurs the post.
+  const isCollapsed = !isFilterHidden && isHidden;
 
   if (hidden) {
     return (
@@ -225,44 +229,48 @@ export const Status: React.FC<StatusProps> = ({
 
           <StatusWarning statusId={status.id} wrapperId={contentWrapperId} />
 
-          <Conceal
-            active={isHidden}
-            className={classNames(
-              classes.contentWrapper,
-              !filterDisabled && isFiltered && classes.isFiltered,
-            )}
-            id={contentWrapperId}
-          >
-            <StatusContent
-              status={status}
-              statusContent={statusContent}
-              onReadMore={onOpenCallback}
-              onTranslate={onTranslate}
-              collapsible={variant !== 'page'}
+          {isCollapsed ? (
+            <div id={contentWrapperId} hidden />
+          ) : (
+            <Conceal
+              active={isHidden}
+              className={classNames(
+                classes.contentWrapper,
+                isFilterHidden && classes.isFiltered,
+              )}
+              id={contentWrapperId}
             >
-              {!!status.poll && (
-                <Poll
-                  pollId={status.poll}
-                  statusUrl={status.uri}
-                  accountId={status.account.id}
-                  lang={status.translation?.language ?? status.language}
-                />
-              )}
+              <StatusContent
+                status={status}
+                statusContent={statusContent}
+                onReadMore={onOpenCallback}
+                onTranslate={onTranslate}
+                collapsible={variant !== 'page'}
+              >
+                {!!status.poll && (
+                  <Poll
+                    pollId={status.poll}
+                    statusUrl={status.uri}
+                    accountId={status.account.id}
+                    lang={status.translation?.language ?? status.language}
+                  />
+                )}
 
-              <StatusAttachments statusId={status.id} />
+                <StatusAttachments statusId={status.id} />
 
-              {status.quote && (
-                <StatusQuote {...status.quote} parentId={status.id} />
-              )}
+                {status.quote && (
+                  <StatusQuote {...status.quote} parentId={status.id} />
+                )}
 
-              {children}
-            </StatusContent>
+                {children}
+              </StatusContent>
 
-            <StatusHashtagBar
-              hashtags={hashtagsInBar}
-              accountId={status.account.id}
-            />
-          </Conceal>
+              <StatusHashtagBar
+                hashtags={hashtagsInBar}
+                accountId={status.account.id}
+              />
+            </Conceal>
+          )}
 
           {(variant === 'page' || (showActions && !isQuotedPost)) && (
             <footer>
