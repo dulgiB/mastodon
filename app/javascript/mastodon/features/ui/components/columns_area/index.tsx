@@ -3,6 +3,7 @@ import { useCallback, useRef } from 'react';
 import classNames from 'classnames';
 
 import { Search } from '@/mastodon/components/search';
+import { ComposePanel } from '@/mastodon/features/compose/panel';
 import { ComposeButton } from '@/mastodon/features/compose/trigger';
 import { NavigationPanel } from '@/mastodon/features/navigation_panel';
 import { FooterLinks } from '@/mastodon/features/navigation_panel/footer_links';
@@ -10,6 +11,8 @@ import { MobileNavigation } from '@/mastodon/features/navigation_panel/mobile_na
 import { useScrollSensor } from '@/mastodon/hooks/useScrollSensor';
 import { useStorageState } from '@/mastodon/hooks/useStorage';
 import { useIdentity } from '@/mastodon/identity_context';
+import { selectComposerIsChanged } from '@/mastodon/reducers/slices/composer';
+import { useAppSelector } from '@/mastodon/store';
 import { Footer } from 'mastodon/features/custom_homepage/components/footer';
 
 import { useBreakpoint } from '../../hooks/useBreakpoint';
@@ -42,6 +45,22 @@ export const ColumnsArea: React.FC<{
 
   const multiColScrollSensor = useScrollSensor();
 
+  // Whippy Edition: in the single-column layout the composer is no popup.
+  // With the right-hand column it always shows there, under the search field;
+  // without it, it opens in the sidebar, which expands if it was collapsed.
+  // A draft begun in the right-hand column never opens the composer, so the
+  // sidebar also opens it for a draft when the window narrows; it can only be
+  // closed by discarding the draft, which clears it. Phones and the
+  // multi-column layout keep the popup.
+  const isComposerOpen = useAppSelector(
+    (state) => state.composer.displayState !== 'hidden',
+  );
+  const isComposerChanged = useAppSelector(selectComposerIsChanged);
+  const isSidebarComposerOpen =
+    !isMobile && !withRightColumn && (isComposerOpen || isComposerChanged);
+  const isSingleColumnSidebarCollapsed =
+    isSidebarCollapsed && !isSidebarComposerOpen;
+
   if (minimalShell) {
     return (
       <div ref={ref} className={classNames(classes.root, classes.rootMinimal)}>
@@ -60,17 +79,18 @@ export const ColumnsArea: React.FC<{
       <div
         ref={ref}
         className={classes.root}
-        data-collapsed={isSidebarCollapsed}
+        data-collapsed={isSingleColumnSidebarCollapsed}
       >
         <div className={classes.navigationWrapper}>
           <NavigationPanel
-            collapsed={isSidebarCollapsed}
+            collapsed={isSingleColumnSidebarCollapsed}
             onToggleCollapsed={toggleIsCollapsed}
             shouldFocusToggleButtonRef={shouldFocusToggleButtonRef}
             withRightColumn={withRightColumn}
+            composer={isSidebarComposerOpen ? <ComposePanel /> : undefined}
           />
         </div>
-        {isMobile ? <MobileNavigation /> : <ComposeButton />}
+        {isMobile && <MobileNavigation />}
 
         <main className={classes.main}>{children}</main>
 
@@ -80,6 +100,7 @@ export const ColumnsArea: React.FC<{
         {withRightColumn && (
           <aside className={classes.sidebar}>
             <Search singleColumn context='sidebar' />
+            <ComposePanel permanent className={classes.sidebarComposer} />
             <footer className={classes.sidebarFooter}>
               <FooterLinks />
             </footer>

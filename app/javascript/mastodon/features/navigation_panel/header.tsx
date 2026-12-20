@@ -14,9 +14,9 @@ import {
 import { Button, IconButton } from '@/mastodon/components/button';
 import { IconLogo } from '@/mastodon/components/logo';
 import { Search } from '@/mastodon/components/search';
+import { useOpenNewPost } from '@/mastodon/features/compose/panel';
 import { useIdentity } from '@/mastodon/identity_context';
 import { customAppIcon, domain, title } from '@/mastodon/initial_state';
-import { openNewComposer } from '@/mastodon/reducers/slices/composer';
 import { closeMobileMenu } from '@/mastodon/reducers/slices/navigation';
 import { useAppDispatch } from '@/mastodon/store';
 
@@ -33,6 +33,12 @@ export const NavigationHeader: React.FC<{
   onToggleCollapsed?: () => void;
   shouldFocusToggleButtonRef?: React.RefObject<boolean>;
   showSearch?: boolean;
+  /**
+   * Whippy Edition: the composer is open below the header. The header then
+   * scrolls away with the menu, so it does not cover the form, and the New
+   * Post button is left out.
+   */
+  composerOpen?: boolean;
 }> = ({
   siteName,
   multiColumn,
@@ -41,14 +47,16 @@ export const NavigationHeader: React.FC<{
   onToggleCollapsed,
   shouldFocusToggleButtonRef,
   showSearch = true,
+  composerOpen = false,
 }) => {
   const { signedIn } = useIdentity();
   const dispatch = useAppDispatch();
 
+  const openNewPost = useOpenNewPost(multiColumn);
   const openComposer = useCallback(() => {
     dispatch(closeMobileMenu());
-    dispatch(openNewComposer({ type: 'post' }));
-  }, [dispatch]);
+    openNewPost();
+  }, [dispatch, openNewPost]);
 
   const toggleButtonRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -59,7 +67,11 @@ export const NavigationHeader: React.FC<{
   }, [shouldFocusToggleButtonRef]);
 
   return (
-    <header className={classes.root} data-stuck={isStuck}>
+    <header
+      className={classes.root}
+      data-stuck={isStuck}
+      data-composer-open={composerOpen}
+    >
       <div className={classes.logoLockupWrapper}>
         <LogoLockup siteName={siteName} />
         {signedIn && mode === 'static' && (
@@ -91,16 +103,21 @@ export const NavigationHeader: React.FC<{
           )}
           <SidebarProfileCard />
 
-          <Button
-            leadingIcon={PenNibIcon}
-            onClick={openComposer}
-            variant='solid'
-            color='accent'
-            size='md'
-            className={classes.newPostButton}
-          >
-            <FormattedMessage id='tabs_bar.publish' defaultMessage='New Post' />
-          </Button>
+          {!composerOpen && (
+            <Button
+              leadingIcon={PenNibIcon}
+              onClick={openComposer}
+              variant='solid'
+              color='accent'
+              size='md'
+              className={classes.newPostButton}
+            >
+              <FormattedMessage
+                id='tabs_bar.publish'
+                defaultMessage='New Post'
+              />
+            </Button>
+          )}
         </>
       )}
     </header>
