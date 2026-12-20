@@ -17,11 +17,7 @@ import {
   changeComposeContentType,
   uploadCompose,
 } from '@/mastodon/actions/compose';
-import {
-  Button,
-  IconButton,
-  ToggleIconButton,
-} from '@/mastodon/components/button';
+import { Button, IconButton } from '@/mastodon/components/button';
 import type { OnEmojiPick } from '@/mastodon/components/emoji/picker';
 import { EmojiPickerButton } from '@/mastodon/components/emoji/picker';
 import {
@@ -97,10 +93,14 @@ export const ComposeFooter: React.FC<{ onEmojiPick: OnEmojiPick }> = ({
         />
       </IconButton>
 
-      <ToggleIconButton
+      {/* A plain IconButton with aria-pressed, not ToggleIconButton: the
+          toggle style's brand tint barely differs from the unpressed button
+          and its hover rule paints over it, so the pressed state is shown in
+          the same dark colour as an open visibility or language button. */}
+      <IconButton
         size='sm'
         icon={MarkdownLogoIcon}
-        active={isMarkdown}
+        aria-pressed={isMarkdown}
         onClick={handleMarkdown}
       >
         {isMarkdown ? (
@@ -114,7 +114,7 @@ export const ComposeFooter: React.FC<{ onEmojiPick: OnEmojiPick }> = ({
             defaultMessage='Markdown formatting is disabled'
           />
         )}
-      </ToggleIconButton>
+      </IconButton>
 
       <div className={classes.flexGrowWrap}>
         <span
