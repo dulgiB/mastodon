@@ -375,3 +375,9 @@ textarea.textarea {
     font-weight: bold;
   }
 }
+
+// Whippy Edition: the composer laid into the page (compose/panel.tsx).
+.panel {
+  min-height: 270px;
+  border-radius: var(--radius-6);
+}

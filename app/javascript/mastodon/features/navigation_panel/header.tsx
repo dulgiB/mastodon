@@ -33,6 +33,12 @@ export const NavigationHeader: React.FC<{
   onToggleCollapsed?: () => void;
   shouldFocusToggleButtonRef?: React.RefObject<boolean>;
   showSearch?: boolean;
+  /**
+   * Whippy Edition: the composer is open below the header. The header then
+   * scrolls away with the menu, so it does not cover the form, and the New
+   * Post button is left out.
+   */
+  composerOpen?: boolean;
 }> = ({
   siteName,
   multiColumn,
@@ -41,6 +47,7 @@ export const NavigationHeader: React.FC<{
   onToggleCollapsed,
   shouldFocusToggleButtonRef,
   showSearch = true,
+  composerOpen = false,
 }) => {
   const { signedIn } = useIdentity();
   const dispatch = useAppDispatch();
@@ -59,7 +66,11 @@ export const NavigationHeader: React.FC<{
   }, [shouldFocusToggleButtonRef]);
 
   return (
-    <header className={classes.root} data-stuck={isStuck}>
+    <header
+      className={classes.root}
+      data-stuck={isStuck}
+      data-composer-open={composerOpen}
+    >
       <div className={classes.logoLockupWrapper}>
         <LogoLockup siteName={siteName} />
         {signedIn && mode === 'static' && (
@@ -91,6 +102,7 @@ export const NavigationHeader: React.FC<{
           )}
           <SidebarProfileCard />
 
+          {!composerOpen && (
           <Button
             leadingIcon={PenNibIcon}
             onClick={openComposer}
@@ -101,6 +113,7 @@ export const NavigationHeader: React.FC<{
           >
             <FormattedMessage id='tabs_bar.publish' defaultMessage='New Post' />
           </Button>
+          )}
         </>
       )}
     </header>

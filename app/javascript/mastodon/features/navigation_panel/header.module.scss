@@ -20,6 +20,15 @@
     opacity: 1;
   }
 
+  // Whippy Edition: see composerOpen in header.tsx.
+  &[data-composer-open='true'] {
+    position: relative;
+
+    &::after {
+      display: none;
+    }
+  }
+
   @media (height < 540px) {
     position: relative;
 
