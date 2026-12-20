@@ -14,11 +14,10 @@ import {
 import { Button, IconButton } from '@/mastodon/components/button';
 import { IconLogo } from '@/mastodon/components/logo';
 import { Search } from '@/mastodon/components/search';
+import { useOpenNewPost } from '@/mastodon/features/compose/panel';
 import { useIdentity } from '@/mastodon/identity_context';
 import { customAppIcon, domain, title } from '@/mastodon/initial_state';
-
 import { closeMobileMenu } from '@/mastodon/reducers/slices/navigation';
-import { useOpenNewPost } from '@/mastodon/features/compose/panel';
 import { useAppDispatch } from '@/mastodon/store';
 
 import { getNavigationSkipLinkId } from '../ui/components/skip_links';
@@ -105,16 +104,19 @@ export const NavigationHeader: React.FC<{
           <SidebarProfileCard />
 
           {!composerOpen && (
-          <Button
-            leadingIcon={PenNibIcon}
-            onClick={openComposer}
-            variant='solid'
-            color='accent'
-            size='md'
-            className={classes.newPostButton}
-          >
-            <FormattedMessage id='tabs_bar.publish' defaultMessage='New Post' />
-          </Button>
+            <Button
+              leadingIcon={PenNibIcon}
+              onClick={openComposer}
+              variant='solid'
+              color='accent'
+              size='md'
+              className={classes.newPostButton}
+            >
+              <FormattedMessage
+                id='tabs_bar.publish'
+                defaultMessage='New Post'
+              />
+            </Button>
           )}
         </>
       )}

@@ -18,12 +18,12 @@ import {
 
 import { IconButton } from '@/mastodon/components/button';
 import { FOCUS_TARGET } from '@/mastodon/components/navigation_focus_target';
+import { useOpenNewPost } from '@/mastodon/features/compose/panel';
 import { useIdentity } from '@/mastodon/identity_context';
 import {
   canManageReports,
   canViewAdminDashboard,
 } from '@/mastodon/permissions';
-import { useOpenNewPost } from '@/mastodon/features/compose/panel';
 
 import { getNavigationSkipLinkId } from '../ui/components/skip_links';
 

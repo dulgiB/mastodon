@@ -81,8 +81,7 @@ export const ComposeFormHeader: React.FC<{
   const titleMessage = useAppSelector(selectComposeFormTitle);
   const isMinimized = useAppSelector(selectIsMinimized);
   const isNewPost = useAppSelector(
-    (state) =>
-      selectComposeType(state) === 'post' && !state.compose.get('id'),
+    (state) => selectComposeType(state) === 'post' && !state.compose.get('id'),
   );
   const showClose = !closeOnlyToCancel || !isNewPost;
 

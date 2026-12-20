@@ -3,7 +3,6 @@ import { useCallback } from 'react';
 import classNames from 'classnames';
 
 import { useBreakpoint } from '@/mastodon/features/ui/hooks/useBreakpoint';
-
 import { useConfirmBeforePageClose } from '@/mastodon/hooks/useConfirmBeforePageClose';
 import { useIdentity } from '@/mastodon/identity_context';
 import {
