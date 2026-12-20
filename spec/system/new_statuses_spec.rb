@@ -20,7 +20,7 @@ RSpec.describe 'NewStatuses', :inline_jobs, :js, :streaming do
       click_on frontend_translations('tabs_bar.publish')
     end
 
-    within('form[role="dialog"]') do
+    within('form:has(textarea)') do
       fill_in frontend_translations('compose.post.placeholder'), with: status_text
       click_on frontend_translations('compose.publish')
     end
