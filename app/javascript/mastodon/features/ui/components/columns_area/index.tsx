@@ -30,6 +30,7 @@ export const ColumnsArea: React.FC<{
   const isMobile = useBreakpoint('openable');
   const isBelowRightColumn = useBreakpoint('rightColumn');
   const withRightColumn = !isMobile && !isBelowRightColumn;
+  const hasMobileMenu = useBreakpoint('mobileMenu');
 
   const { accountId } = useIdentity();
   const shouldFocusToggleButtonRef = useRef(false);
@@ -51,13 +52,14 @@ export const ColumnsArea: React.FC<{
   // A draft begun in the right-hand column never opens the composer, so the
   // sidebar also opens it for a draft when the window narrows; it can only be
   // closed by discarding the draft, which clears it. Phones and the
-  // multi-column layout keep the popup.
+  // multi-column layout keep the popup. "Phones" means the widths where the
+  // bottom navigation bar replaces the sidebar, not the wider `openable` one.
   const isComposerOpen = useAppSelector(
     (state) => state.composer.displayState !== 'hidden',
   );
   const isComposerChanged = useAppSelector(selectComposerIsChanged);
   const isSidebarComposerOpen =
-    !isMobile && !withRightColumn && (isComposerOpen || isComposerChanged);
+    !hasMobileMenu && !withRightColumn && (isComposerOpen || isComposerChanged);
   const isSingleColumnSidebarCollapsed =
     isSidebarCollapsed && !isSidebarComposerOpen;
 
