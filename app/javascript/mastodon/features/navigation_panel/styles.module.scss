@@ -32,6 +32,8 @@
 
 // Whippy Edition: the composer opened in the sidebar (two-panel layout).
 .composer {
+  // As in the right-hand column: scroll the sidebar rather than squeeze it.
+  flex-shrink: 0;
   margin-inline: var(--space-4);
   margin-bottom: var(--space-4);
 }

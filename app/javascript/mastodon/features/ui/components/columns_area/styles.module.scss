@@ -95,6 +95,9 @@
 }
 
 .sidebarComposer {
+  // Keep the composer's own height on short windows and let the column
+  // scroll instead; squeezed, its toolbar spilled out of the card.
+  flex-shrink: 0;
   margin-top: var(--space-4);
 }
 
