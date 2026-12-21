@@ -29,7 +29,10 @@
     }
   }
 
-  @media (height < 540px) {
+  // Whippy Edition: the search field and the profile card make this header
+  // about 110px taller than upstream's, so it stops sticking sooner; at
+  // upstream's 540px it still took half of a short window.
+  @media (height < 700px) {
     position: relative;
 
     &::after {
