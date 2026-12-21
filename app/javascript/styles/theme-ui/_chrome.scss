@@ -49,6 +49,18 @@ body.layout-multiple-columns {
   --navigation-background-color: transparent;
 }
 
+// Without that fill, the links that scroll up under the sticky header show
+// through the search field, the profile card and the New Post button. Frost
+// the header once something is under it, as the column header does. Below
+// 700px it is not sticky (navigation_panel/header.module.scss) and stays clear.
+@media (height >= 700px) {
+  ._feat_navigation_panel__root[data-mode='static']
+    ._feat_navigation_panel_header__root._feat_navigation_panel_header__root[data-stuck='true'] {
+    backdrop-filter: blur(16px);
+    background: color-mix(in oklab, var(--color-bg-primary) 70%, transparent);
+  }
+}
+
 // CSS modules arrive in their own stylesheets, loaded after this bundle, so
 // a rule here against a module class at the same weight loses to the
 // module's own. The doubled classes below are only there to win that.
