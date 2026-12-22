@@ -4,8 +4,8 @@
 // that lifts the picture behind it a little rather than greying it out, and a
 // 1px edge. While either one is in use the fill rises to 50% and the edge
 // takes the accent colour; pointing at the search field or at the composer's
-// text area or content-warning line brings the accent in at half strength
-// first. The popup and the mobile composer are not on the
+// text area or content-warning line raises the fill to 50% too and brings the
+// accent in at half strength. Each change eases in over 0.15s. The popup and the mobile composer are not on the
 // wallpaper and keep their opaque card.
 //
 // --theme-glass is the fill (its alpha is replaced, so a translucent
@@ -27,8 +27,12 @@ input._comp_search__search._comp_search__search {
   backdrop-filter: var(--theme-glass-filter);
   background-color: rgb(from var(--theme-glass) r g b / 35%);
   border-color: var(--theme-glass-border);
+  transition:
+    background-color 0.15s ease-out,
+    border-color 0.15s ease-out;
 
   &:hover:not(:focus) {
+    background-color: rgb(from var(--theme-glass) r g b / 50%);
     border-color: color-mix(in srgb, var(--color-accent) 50%, transparent);
   }
 
@@ -62,12 +66,16 @@ input._comp_search__search._comp_search__search {
     background: rgb(from var(--theme-glass) r g b / 35%);
     box-shadow: inset 0 0 0 1px var(--theme-glass-border);
     pointer-events: none;
+    transition:
+      background-color 0.15s ease-out,
+      box-shadow 0.15s ease-out;
   }
 
   &:has(
       ._feat_compose__textarea:hover,
       ._feat_compose__sensitiveWrapper:hover
     ):not(:focus-within)::before {
+    background: rgb(from var(--theme-glass) r g b / 50%);
     box-shadow: inset 0 0 0 1px
       color-mix(in srgb, var(--color-accent) 50%, transparent);
   }
@@ -113,5 +121,12 @@ input._comp_search__search._comp_search__search {
       var(--color-text-secondary) 40%,
       transparent
     );
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  input._comp_search__search._comp_search__search,
+  ._feat_compose__panel._feat_compose__panel::before {
+    transition: none;
   }
 }
