@@ -380,12 +380,8 @@ FROM ruby AS mastodon
 
 ARG TARGETPLATFORM
 
-# Copy Mastodon sources into final layer
-COPY . /opt/mastodon/
-
-# Copy compiled assets to layer
-COPY --from=precompiler /opt/mastodon/public/packs /opt/mastodon/public/packs
-COPY --from=precompiler /opt/mastodon/public/assets /opt/mastodon/public/assets
+# The large layers that rarely change come first, so that source changes only
+# rebuild (and only require unpacking) the layers below them
 # Copy bundler components to layer
 COPY --from=bundler /usr/local/bundle/ /usr/local/bundle/
 # Copy libvips components to layer
@@ -401,6 +397,13 @@ RUN \
   vips -v; \
   ffmpeg -version; \
   ffprobe -version;
+
+# Copy Mastodon sources into final layer
+COPY . /opt/mastodon/
+
+# Copy compiled assets to layer
+COPY --from=precompiler /opt/mastodon/public/packs /opt/mastodon/public/packs
+COPY --from=precompiler /opt/mastodon/public/assets /opt/mastodon/public/assets
 
 RUN \
   # Precompile bootsnap code for faster Rails startup
