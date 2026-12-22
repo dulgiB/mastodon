@@ -392,7 +392,7 @@ textarea.textarea {
   // button rules without reaching for !important.
   &.root {
     gap: 6px;
-    padding: 10px;
+    padding: 12px 14px;
 
     // Visibility and language read as plain text menus, as in 4.x; the
     // settings gear matches them in size.
@@ -443,6 +443,11 @@ textarea.textarea {
       gap: 2px;
     }
 
+    // Line the first icon up with the text above it.
+    .footer > button:first-child {
+      margin-inline-start: -5px;
+    }
+
     .footer > button {
       --bg: transparent;
 
@@ -465,11 +470,14 @@ textarea.textarea {
     }
   }
 
-  // The content warning: one ruled line rather than a field.
+  // The content warning: one ruled line rather than a field, the rule
+  // running from edge to edge of the card.
   .sensitiveWrapper {
     min-height: 32px;
     margin-block-end: 0;
+    margin-inline: -14px;
     padding-block: 0;
+    padding-inline: 14px;
     border-radius: 0;
     box-shadow: 0 1px 0 var(--color-border-primary);
 
@@ -500,6 +508,32 @@ textarea.textarea {
     padding: 6px;
     font-size: 15px;
     line-height: 22px;
+  }
+
+  // The post being replied to: in full and without the thread elbow, which
+  // took a fifth of the card's width. A long one scrolls within 40% of the
+  // screen rather than pushing the text area out of sight.
+  .reply {
+    display: block;
+
+    &::before {
+      display: none;
+    }
+  }
+
+  .replyAccount {
+    min-width: 0;
+  }
+
+  .replyText {
+    display: block;
+    min-width: 0;
+    max-height: 40dvh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+    -webkit-line-clamp: unset;
+    line-clamp: none;
   }
 
   // No fade above the footer: it is drawn in the card colour, which a theme
