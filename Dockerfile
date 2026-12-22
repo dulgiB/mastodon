@@ -398,6 +398,15 @@ RUN \
   ffmpeg -version; \
   ffprobe -version;
 
+# Copy Gemfile config into final layer
+COPY .ruby-version Gemfile* /opt/mastodon/
+
+RUN \
+  # Precompile bootsnap code of the gems, which only changes with the Gemfile
+  bundle exec bootsnap precompile --gemfile; \
+  # Set Mastodon user as owner here, as doing it later would duplicate the files
+  chown -R mastodon:mastodon /opt/mastodon/tmp;
+
 # Copy Mastodon sources into final layer
 COPY . /opt/mastodon/
 
@@ -407,14 +416,12 @@ COPY --from=precompiler /opt/mastodon/public/assets /opt/mastodon/public/assets
 
 RUN \
   # Precompile bootsnap code for faster Rails startup
-  bundle exec bootsnap precompile --gemfile app/ lib/ config/;
-
-RUN \
+  bundle exec bootsnap precompile app/ lib/ config/; \
   # Pre-create and chown system volume to Mastodon user
   mkdir -p /opt/mastodon/public/system; \
   chown mastodon:mastodon /opt/mastodon/public/system; \
-  # Set Mastodon user as owner of tmp folder
-  chown -R mastodon:mastodon /opt/mastodon/tmp;
+  # Set Mastodon user as owner of the remaining files in the tmp folder
+  chown -R --from=root:root mastodon:mastodon /opt/mastodon/tmp;
 
 # Set the running user for resulting container
 USER mastodon
