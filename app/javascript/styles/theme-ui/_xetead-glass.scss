@@ -1,0 +1,132 @@
+// The search field and the composer in the page (the right-hand column, or the
+// navigation panel in two-column layouts) are one material, as the 4.x compose
+// form was: a thin glass over the wallpaper, 35% of a fill with a light blur
+// that lifts the picture behind it a little rather than greying it out, and a
+// 1px edge. While either one is in use the fill rises to 50% and the edge
+// takes the accent colour; pointing at the search field or at the composer's
+// text area or content-warning line raises the fill to 50% too and brings the
+// accent in at half strength. Each change eases in over 0.15s. The popup and
+// the mobile composer are not on the wallpaper and keep their opaque card.
+
+// --theme-glass is the fill (its alpha is replaced, so a translucent
+// --color-mud works too) and --theme-glass-border the resting edge; a theme
+// can point either elsewhere, as theme-ui/_endless-winter.scss does.
+
+:root {
+  --theme-glass: var(--color-mud);
+  --theme-glass-border: rgb(255 255 255 / 12%);
+  --theme-glass-filter: blur(2px) saturate(1.25) brightness(1.05);
+}
+
+[data-color-scheme='light'] {
+  --theme-glass: #fff;
+  --theme-glass-border: var(--color-border-primary);
+}
+
+input._comp_search__search._comp_search__search {
+  backdrop-filter: var(--theme-glass-filter);
+  background-color: rgb(from var(--theme-glass) r g b / 35%);
+  border-color: var(--theme-glass-border);
+  transition:
+    background-color 0.15s ease-out,
+    border-color 0.15s ease-out;
+
+  &:hover:not(:focus) {
+    background-color: rgb(from var(--theme-glass) r g b / 50%);
+    border-color: color-mix(in srgb, var(--color-accent) 50%, transparent);
+  }
+
+  &:focus {
+    background-color: rgb(from var(--theme-glass) r g b / 50%);
+    border-color: var(--color-accent);
+    outline: none;
+  }
+}
+
+._feat_compose__panel._feat_compose__panel {
+  // The composer's hairlines (the rule under the content-warning line) are
+  // the edge's colour; the light schemes tint them below.
+  --color-border-primary: var(--theme-glass-border);
+
+  background: none;
+  box-shadow: none;
+  isolation: isolate;
+
+  // The frost goes on a layer behind the form, not on the form itself: a
+  // backdrop-filter would make the form the containing block for anything
+  // fixed-position inside it. The edge is on that layer too, since it paints
+  // over the form's own box-shadow.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    backdrop-filter: var(--theme-glass-filter);
+    background: rgb(from var(--theme-glass) r g b / 35%);
+    box-shadow: inset 0 0 0 1px var(--theme-glass-border);
+    pointer-events: none;
+    transition:
+      background-color 0.15s ease-out,
+      box-shadow 0.15s ease-out;
+  }
+
+  &:has(
+      ._feat_compose__textarea:hover,
+      ._feat_compose__sensitiveWrapper:hover
+    ):not(:focus-within)::before {
+    background: rgb(from var(--theme-glass) r g b / 50%);
+    box-shadow: inset 0 0 0 1px
+      color-mix(in srgb, var(--color-accent) 50%, transparent);
+  }
+
+  &:focus-within::before {
+    background: rgb(from var(--theme-glass) r g b / 50%);
+    box-shadow: inset 0 0 0 1px var(--color-accent);
+  }
+
+  // The card's edge is the hover and focus indicator; the fields' own rings
+  // inside it would be a second one, and the rule under the content-warning
+  // line stays a hairline while that line is in use.
+  ._feat_compose__textarea,
+  ._feat_compose__sensitiveWrapper {
+    &:hover,
+    &:focus-within {
+      outline: none;
+    }
+  }
+
+  ._feat_compose__sensitiveWrapper:focus-within {
+    box-shadow: 0 1px 0 var(--color-border-primary);
+  }
+
+  ._feat_compose__sensitive {
+    background: transparent;
+  }
+}
+
+// On the white glass the composer's hairlines (the rule under the
+// content-warning line, and any field borders) are drawn in the secondary
+// text colour, faint at rest and firmer while the composer is in use.
+[data-color-scheme='light'] ._feat_compose__panel._feat_compose__panel {
+  --color-border-primary: color-mix(
+    in srgb,
+    var(--color-text-secondary) 20%,
+    transparent
+  );
+
+  &:focus-within {
+    --color-border-primary: color-mix(
+      in srgb,
+      var(--color-text-secondary) 40%,
+      transparent
+    );
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  input._comp_search__search._comp_search__search,
+  ._feat_compose__panel._feat_compose__panel::before {
+    transition: none;
+  }
+}
