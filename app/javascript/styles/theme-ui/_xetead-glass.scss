@@ -105,6 +105,36 @@ input._comp_search__search._comp_search__search {
   }
 }
 
+// A message draft has a patterned background, which upstream draws on the
+// same ::before layer with a mask and 15% opacity; on the glass layer those
+// would hide the frost and the edge. Keep the glass whole there and draw the
+// pattern, unchanged, on ::after above it.
+._feat_compose__panel._feat_compose__panel._feat_compose__background {
+  &::before {
+    display: block;
+    opacity: 1;
+    mask: none;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background-color: var(--color-border-brand);
+    opacity: 0.15;
+    mask-image: url('@/images/composer_message.svg');
+    mask-repeat: repeat;
+    mask-size: 311.36px auto;
+    pointer-events: none;
+
+    [data-contrast='high'] & {
+      display: none;
+    }
+  }
+}
+
 // On the white glass the composer's hairlines (the rule under the
 // content-warning line, and any field borders) are drawn in the secondary
 // text colour, faint at rest and firmer while the composer is in use.
