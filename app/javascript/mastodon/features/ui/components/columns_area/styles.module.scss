@@ -4,6 +4,12 @@
   --main-column-max-width: 600px;
   --sidebar-width: var(--main-navigation-width);
 
+  // With two columns, let the navigation panel take up to 32px of the free
+  // space beside the main column, so the composer in it is not squeezed.
+  @media (width > $mobile-menu-breakpoint) and (width < 1200px) {
+    --sidebar-width: clamp(288px, 100vw - 616px, 320px);
+  }
+
   &[data-collapsed='true'] {
     --sidebar-width: var(--main-navigation-width-collapsed);
   }
