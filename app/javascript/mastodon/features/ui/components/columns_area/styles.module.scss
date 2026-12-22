@@ -88,7 +88,10 @@
     max-width: 350px;
     height: 100vh;
     height: 100dvh;
-    padding: var(--space-4) var(--space-6);
+
+    // 16px sides rather than 24px: the composer below the search field
+    // needs the width more than the column needs the margin.
+    padding: var(--space-4);
     overflow-y: auto;
     scrollbar-width: thin;
   }
