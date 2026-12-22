@@ -332,9 +332,6 @@ FROM ruby-build AS precompiler
 
 ARG TARGETPLATFORM
 
-# Copy Mastodon sources into layer
-COPY . /opt/mastodon/
-
 # Copy Node.js binaries/libraries into layer
 COPY --from=node /usr/local/bin /usr/local/bin
 COPY --from=node /usr/local/lib /usr/local/lib
@@ -347,6 +344,11 @@ RUN \
   rm -f /usr/local/bin/yarn*; \
   # Install Corepack
   npm i -g corepack;
+
+# Copy only what Yarn needs, so that source changes don't reinstall Node.js packages
+COPY package.json yarn.lock .yarnrc.yml /opt/mastodon/
+COPY streaming/package.json /opt/mastodon/streaming/
+COPY .yarn /opt/mastodon/.yarn
 
 # hadolint ignore=DL3008
 RUN \
@@ -362,6 +364,9 @@ COPY --from=libvips /usr/local/libvips/lib /usr/local/lib
 COPY --from=bundler /opt/mastodon /opt/mastodon/
 COPY --from=bundler /usr/local/bundle/ /usr/local/bundle/
 
+# Copy Mastodon sources into layer
+COPY . /opt/mastodon/
+
 RUN \
   ldconfig; \
   # Use Ruby on Rails to create Mastodon assets
@@ -375,12 +380,8 @@ FROM ruby AS mastodon
 
 ARG TARGETPLATFORM
 
-# Copy Mastodon sources into final layer
-COPY . /opt/mastodon/
-
-# Copy compiled assets to layer
-COPY --from=precompiler /opt/mastodon/public/packs /opt/mastodon/public/packs
-COPY --from=precompiler /opt/mastodon/public/assets /opt/mastodon/public/assets
+# The large layers that rarely change come first, so that source changes only
+# rebuild (and only require unpacking) the layers below them
 # Copy bundler components to layer
 COPY --from=bundler /usr/local/bundle/ /usr/local/bundle/
 # Copy libvips components to layer
@@ -397,16 +398,30 @@ RUN \
   ffmpeg -version; \
   ffprobe -version;
 
-RUN \
-  # Precompile bootsnap code for faster Rails startup
-  bundle exec bootsnap precompile --gemfile app/ lib/ config/;
+# Copy Gemfile config into final layer
+COPY .ruby-version Gemfile* /opt/mastodon/
 
 RUN \
+  # Precompile bootsnap code of the gems, which only changes with the Gemfile
+  bundle exec bootsnap precompile --gemfile; \
+  # Set Mastodon user as owner here, as doing it later would duplicate the files
+  chown -R mastodon:mastodon /opt/mastodon/tmp;
+
+# Copy Mastodon sources into final layer
+COPY . /opt/mastodon/
+
+# Copy compiled assets to layer
+COPY --from=precompiler /opt/mastodon/public/packs /opt/mastodon/public/packs
+COPY --from=precompiler /opt/mastodon/public/assets /opt/mastodon/public/assets
+
+RUN \
+  # Precompile bootsnap code for faster Rails startup
+  bundle exec bootsnap precompile app/ lib/ config/; \
   # Pre-create and chown system volume to Mastodon user
   mkdir -p /opt/mastodon/public/system; \
   chown mastodon:mastodon /opt/mastodon/public/system; \
-  # Set Mastodon user as owner of tmp folder
-  chown -R mastodon:mastodon /opt/mastodon/tmp;
+  # Set Mastodon user as owner of the remaining files in the tmp folder
+  chown -R --from=root:root mastodon:mastodon /opt/mastodon/tmp;
 
 # Set the running user for resulting container
 USER mastodon
