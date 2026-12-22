@@ -384,4 +384,127 @@ textarea.textarea {
   min-height: 270px;
   border-radius: var(--radius-4);
   box-shadow: inset 0 0 0 1px var(--color-border, var(--color-border-primary));
+
+  // Tighter than the popup, whose spacing was carried over with the form:
+  // at 318px wide the popup's 16px padding and 32px buttons left the text
+  // area less than a third of the card. Sized after the 4.x composer.
+  // The buttons are nested under .root to outweigh Bird UI's :root-prefixed
+  // button rules without reaching for !important.
+  &.root {
+    gap: 6px;
+    padding: 10px;
+
+    // Visibility and language read as plain text menus, as in 4.x; the
+    // settings gear matches them in size.
+    .toolbar,
+    .toolbar .flexGrowWrap {
+      gap: 12px;
+    }
+
+    .toolbar button {
+      --bg: transparent;
+      --bg-hover: transparent;
+
+      box-shadow: none;
+      min-height: 28px;
+      padding-block: 0;
+      padding-inline: 0;
+      color: var(--color-text-secondary);
+      font-size: 13px;
+      gap: 4px;
+
+      &:hover {
+        color: var(--color-text-primary);
+      }
+
+      > span {
+        padding-inline: 0;
+      }
+
+      svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      // The dropdown caret after the label.
+      > svg:last-child:not(:only-child) {
+        width: 12px;
+        height: 12px;
+      }
+    }
+
+    .toolbar > button:last-child {
+      width: 28px;
+      height: 28px;
+    }
+
+    // Borderless 28px icons, like the settings gear above.
+    .footer {
+      gap: 2px;
+    }
+
+    .footer > button {
+      --bg: transparent;
+
+      box-shadow: none;
+      width: 28px;
+      height: 28px;
+      min-height: 28px;
+      padding: 0;
+
+      svg {
+        width: 18px;
+        height: 18px;
+      }
+    }
+
+    .footer button[type='submit'] {
+      min-height: 32px;
+      padding-block: 0;
+      padding-inline: 14px;
+    }
+  }
+
+  // The content warning: one ruled line rather than a field.
+  .sensitiveWrapper {
+    min-height: 32px;
+    margin-block-end: 0;
+    padding-block: 0;
+    border-radius: 0;
+    box-shadow: 0 1px 0 var(--color-border-primary);
+
+    &:hover,
+    &:focus-within {
+      outline: none;
+    }
+
+    &:focus-within {
+      box-shadow: 0 1px 0 var(--color-border-brand);
+    }
+  }
+
+  .sensitive {
+    font-size: 14px;
+  }
+
+  .textarea {
+    min-height: 124px;
+    margin-inline: -6px;
+    padding: 6px;
+    font-size: 15px;
+    line-height: 22px;
+  }
+
+  .textareaMirror {
+    margin-inline: -6px;
+    padding: 6px;
+    font-size: 15px;
+    line-height: 22px;
+  }
+
+  // No fade above the footer: it is drawn in the card colour, which a theme
+  // may make translucent.
+  .textareaWrapper::after {
+    display: none;
+  }
 }
