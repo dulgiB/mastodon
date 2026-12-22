@@ -548,9 +548,13 @@ textarea.textarea {
 
 // In a narrow card (the two-column panel) the footer has only a few pixels
 // to spare, so tighten it rather than let the count and Publish drop to a
-// second line: 24px icon buttons, a 12px count without its warning icon
+// second line: 24px icon buttons side by side, a 12px count without its warning icon
 // (the count still turns red), and a slimmer Publish button.
 @container composer-panel (width < 270px) {
+  .panel.root .footer {
+    gap: 0;
+  }
+
   .panel.root .footer > button {
     width: 24px;
   }
