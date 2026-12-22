@@ -136,6 +136,61 @@
   }
 }
 
+// bird-ui/components/_profile-fields.scss turns each profile field into an
+// inline label + value row, but leaves the MiniCard's nowrap + overflow:hidden
+// on dt/dd (mini_card/styles.module.css), so a long text value is cut off at
+// the column edge with nothing to show the rest. Let text wrap onto more
+// lines instead. Links are left alone: Mastodon already shortens their text
+// to the domain and path with a trailing "…", and upstream caps them at
+// 220px, which reads better than a URL broken across lines.
+.layout-single-column,
+.layout-multiple-columns {
+  ._comp_account_header__bioButtonsWrapper
+    ._comp_account_header__fieldList
+    > ._comp_account_header__fieldItem {
+    // Move a field that no longer fits to the next line rather than squeeze
+    // it (and its neighbours) narrower; one longer than the row wraps inside.
+    flex-shrink: 0;
+    max-width: 100%;
+
+    dt,
+    dd {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      white-space: normal;
+
+      // Break Korean at spaces, not between any two syllables; overflow-wrap
+      // still splits a word too long to fit on its own.
+      word-break: keep-all;
+    }
+
+    // account_header/styles.module.scss makes this span inline-block so its
+    // scrollWidth can be measured for the overflow button. An inline-block's
+    // baseline is its last line, which would pull the label down to the
+    // bottom of a wrapped value; inline keeps it on the first line. A wrapped
+    // value never overflows, so the button has nothing to measure.
+    [data-contents] {
+      display: inline;
+    }
+
+    // overflow-wrap: anywhere lets a flex item shrink to one character, and the
+    // label would give way first. Keep it whole up to 12em (a percentage
+    // would resolve against the field's own shrink-to-fit width, and break
+    // even a two-syllable label in a short field).
+    dt {
+      flex-shrink: 0;
+      max-width: 12em;
+    }
+
+    // Upstream centres the row for the link icon; with a wrapped value that
+    // would float the label to the middle of the block. Hang it on the first
+    // line instead. Rows with a link keep the centred icon.
+    &:not(:has(dd a)) {
+      align-items: first baseline;
+    }
+  }
+}
+
 // bird-ui/components/profile/_profile-badges.scss gives this pill padding,
 // then a later rule of equal specificity zeroes it for every badge inside
 // ._comp_account_list_item__badge -- fine for the transparent verified-link
