@@ -332,9 +332,6 @@ FROM ruby-build AS precompiler
 
 ARG TARGETPLATFORM
 
-# Copy Mastodon sources into layer
-COPY . /opt/mastodon/
-
 # Copy Node.js binaries/libraries into layer
 COPY --from=node /usr/local/bin /usr/local/bin
 COPY --from=node /usr/local/lib /usr/local/lib
@@ -347,6 +344,11 @@ RUN \
   rm -f /usr/local/bin/yarn*; \
   # Install Corepack
   npm i -g corepack;
+
+# Copy only what Yarn needs, so that source changes don't reinstall Node.js packages
+COPY package.json yarn.lock .yarnrc.yml /opt/mastodon/
+COPY streaming/package.json /opt/mastodon/streaming/
+COPY .yarn /opt/mastodon/.yarn
 
 # hadolint ignore=DL3008
 RUN \
@@ -361,6 +363,9 @@ COPY --from=libvips /usr/local/libvips/lib /usr/local/lib
 # Copy bundler packages into layer for precompiler
 COPY --from=bundler /opt/mastodon /opt/mastodon/
 COPY --from=bundler /usr/local/bundle/ /usr/local/bundle/
+
+# Copy Mastodon sources into layer
+COPY . /opt/mastodon/
 
 RUN \
   ldconfig; \
