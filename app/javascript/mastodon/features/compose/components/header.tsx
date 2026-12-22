@@ -93,6 +93,17 @@ export const ComposeFormHeader: React.FC<{
     dispatch(minimizeComposerToggle());
   }, [dispatch]);
 
+  // In the column, a new post needs no title row: the card's place on the
+  // page says what it is. The title stays for screen readers, as the form's
+  // label, and the row comes back for a reply, an edit or a message.
+  if (noMinimize && !showClose) {
+    return (
+      <h2 id={id} className='sr-only'>
+        {intl.formatMessage(titleMessage)}
+      </h2>
+    );
+  }
+
   return (
     <header className={classes.header}>
       <h2 id={id}>{intl.formatMessage(titleMessage)}</h2>
