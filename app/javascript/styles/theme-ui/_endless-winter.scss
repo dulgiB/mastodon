@@ -97,7 +97,8 @@
   --theme-glass-border: var(--color-indigo-200);
 }
 
-[data-color-scheme='light'] :is(._feat_compose__panel, input._comp_search__search) {
+[data-color-scheme='light']
+  :is(._feat_compose__panel, input._comp_search__search) {
   --color-text-secondary: #383d55;
   --color-text-tertiary: #383d55;
   --color-dim: #383d55;

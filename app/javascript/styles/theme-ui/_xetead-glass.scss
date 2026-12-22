@@ -5,9 +5,9 @@
 // 1px edge. While either one is in use the fill rises to 50% and the edge
 // takes the accent colour; pointing at the search field or at the composer's
 // text area or content-warning line raises the fill to 50% too and brings the
-// accent in at half strength. Each change eases in over 0.15s. The popup and the mobile composer are not on the
-// wallpaper and keep their opaque card.
-//
+// accent in at half strength. Each change eases in over 0.15s. The popup and
+// the mobile composer are not on the wallpaper and keep their opaque card.
+
 // --theme-glass is the fill (its alpha is replaced, so a translucent
 // --color-mud works too) and --theme-glass-border the resting edge; a theme
 // can point either elsewhere, as theme-ui/_endless-winter.scss does.
