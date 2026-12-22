@@ -89,14 +89,16 @@
   --theme-column-tint: rgb(255 255 255 / 60%);
 }
 
-// Search field in the light scheme: Bird UI fills the pill with --color-mud
-// (bird-ui/components/_search.scss); give it the indigo tint instead of the
-// neutral mud.
-[data-color-scheme='light'] input._comp_search__search._comp_search__search {
-  background-color: color-mix(
-    in oklab,
-    var(--color-indigo-100) 85%,
-    transparent
-  );
-  border-color: var(--color-indigo-200);
+// The search field and column composer in the light scheme
+// (theme-ui/_xetead-glass.scss): keep the indigo edge the pill had, and inside
+// these two only, a darker secondary grey, since the theme's own is too light
+// over the thin glass.
+:root:root:root:root[data-color-scheme='light'] {
+  --theme-glass-border: var(--color-indigo-200);
+}
+
+[data-color-scheme='light'] :is(._feat_compose__panel, input._comp_search__search) {
+  --color-text-secondary: #383d55;
+  --color-text-tertiary: #383d55;
+  --color-dim: #383d55;
 }
