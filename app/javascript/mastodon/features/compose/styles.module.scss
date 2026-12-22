@@ -381,6 +381,7 @@ textarea.textarea {
 // timeline banners): a 16px radius and a 1px inner outline, which Bird UI
 // themes colour with their --color-border.
 .panel {
+  container: composer-panel / inline-size;
   min-height: 270px;
   border-radius: var(--radius-4);
   box-shadow: inset 0 0 0 1px var(--color-border, var(--color-border-primary));
@@ -392,7 +393,7 @@ textarea.textarea {
   // button rules without reaching for !important.
   &.root {
     gap: 6px;
-    padding: 10px;
+    padding: 12px 14px;
 
     // Visibility and language read as plain text menus, as in 4.x; the
     // settings gear matches them in size.
@@ -439,8 +440,15 @@ textarea.textarea {
     }
 
     // Borderless 28px icons, like the settings gear above.
+    // Always one row; see the narrow-card rules after this block.
     .footer {
+      flex-wrap: nowrap;
       gap: 2px;
+    }
+
+    // Line the first icon up with the text above it.
+    .footer > button:first-child {
+      margin-inline-start: -5px;
     }
 
     .footer > button {
@@ -465,11 +473,14 @@ textarea.textarea {
     }
   }
 
-  // The content warning: one ruled line rather than a field.
+  // The content warning: one ruled line rather than a field, the rule
+  // running from edge to edge of the card.
   .sensitiveWrapper {
     min-height: 32px;
     margin-block-end: 0;
+    margin-inline: -14px;
     padding-block: 0;
+    padding-inline: 14px;
     border-radius: 0;
     box-shadow: 0 1px 0 var(--color-border-primary);
 
@@ -502,9 +513,69 @@ textarea.textarea {
     line-height: 22px;
   }
 
+  // The post being replied to: in full and without the thread elbow, which
+  // took a fifth of the card's width. A long one scrolls within 40% of the
+  // screen rather than pushing the text area out of sight.
+  .reply {
+    display: block;
+
+    &::before {
+      display: none;
+    }
+  }
+
+  .replyAccount {
+    min-width: 0;
+  }
+
+  .replyText {
+    display: block;
+    min-width: 0;
+    max-height: 40dvh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+    -webkit-line-clamp: unset;
+    line-clamp: none;
+  }
+
   // No fade above the footer: it is drawn in the card colour, which a theme
   // may make translucent.
   .textareaWrapper::after {
     display: none;
+  }
+}
+
+// In a narrow card (the two-column panel) the footer has only a few pixels
+// to spare, so tighten it rather than let the count and Publish drop to a
+// second line: 24px icon buttons side by side, a 12px count without its warning icon
+// (the count still turns red), and a slimmer Publish button.
+@container composer-panel (width < 270px) {
+  .panel.root .footer {
+    gap: 0;
+  }
+
+  .panel.root .footer > button {
+    width: 24px;
+  }
+
+  .panel.root .footer > button:first-child {
+    margin-inline-start: -3px;
+  }
+
+  .panel.root .footer .flexGrowWrap {
+    gap: 6px;
+  }
+
+  .panel.root .footer .counter {
+    font-size: 12px;
+
+    > svg {
+      display: none;
+    }
+  }
+
+  .panel.root .footer button[type='submit'] {
+    padding-inline: 10px;
   }
 }
