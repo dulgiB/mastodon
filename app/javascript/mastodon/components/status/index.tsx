@@ -46,6 +46,8 @@ type StatusProps = Merge<
     accountId?: string;
     contextType?: StatusContextType;
     variant?: StatusVariant;
+    /** Whippy Edition: never cut a long post short with a "View full post" button. */
+    showFullContent?: boolean;
   }
 >;
 
@@ -94,6 +96,7 @@ export const Status: React.FC<StatusProps> = ({
   shouldHighlightOnMount,
   variant = contextToVariant(contextType),
   nextId,
+  showFullContent,
 }) => {
   // Select data from store
   const { status, parent } = useAppSelector((state) =>
@@ -245,7 +248,7 @@ export const Status: React.FC<StatusProps> = ({
                 statusContent={statusContent}
                 onReadMore={onOpenCallback}
                 onTranslate={onTranslate}
-                collapsible={variant !== 'page'}
+                collapsible={variant !== 'page' && !showFullContent}
               >
                 {!!status.poll && (
                   <Poll

@@ -71,6 +71,26 @@ body.layout-multiple-columns {
   background: var(--theme-column-tint);
 }
 
+// The phone composer covers the page with an opaque sheet. Paint that sheet as
+// the page itself is painted, the wallpaper under the timeline's tint, and lay
+// the form on it clear: writing then looks like one more timeline, and the
+// posts underneath stay hidden.
+._feat_compose_trigger__modalBackground._feat_compose_trigger__isMobile._feat_compose_trigger__isMobile {
+  background:
+    linear-gradient(var(--theme-column-tint), var(--theme-column-tint)),
+    var(--theme-wallpaper) center bottom / cover no-repeat,
+    var(--color-bg-primary);
+}
+
+._feat_compose_trigger__composer[data-fullscreen='true']
+  ._feat_compose__root._feat_compose__root {
+  background: transparent;
+
+  ._feat_compose__sensitive {
+    background: transparent;
+  }
+}
+
 // The column header sticks over the scrolling posts, so it needs more body
 // than the card; frosted rather than solid keeps it part of the same glass.
 ._comp_column_header__root._comp_column_header__root {
