@@ -23,6 +23,7 @@ import { selectComposePrivacy } from './components/selectors';
 import { ComposeSensitiveField } from './components/sensitive';
 import { ComposeSettingsMenu } from './components/settings';
 import { ComposeTextarea } from './components/textarea';
+import { ComposeThread } from './components/thread';
 import { ComposeVisibility } from './components/visibility';
 import classes from './styles.module.scss';
 
@@ -39,6 +40,10 @@ interface ComposeFormProps {
   inline?: boolean;
   /** Whippy Edition: see ComposeFormHeader. */
   closeOnlyToCancel?: boolean;
+  /** Whippy Edition: for a reply, show the whole conversation above the text. */
+  withThread?: boolean;
+  /** Whippy Edition: with a thread, scroll the whole form rather than the thread alone. */
+  isShort?: boolean;
 }
 
 export const ComposeForm: React.FC<
@@ -51,8 +56,14 @@ export const ComposeForm: React.FC<
   redirectOnSuccess,
   inline,
   closeOnlyToCancel,
+  withThread,
+  isShort,
   ...props
 }) => {
+  const replyId = useAppSelector(
+    (state) => state.compose.get('in_reply_to') as null | string,
+  );
+  const threadId = withThread ? replyId : null;
   const visibility = useAppSelector(selectComposePrivacy);
 
   const { onEmojiPick, onSubmit } = useComposeHandlers({
@@ -73,6 +84,8 @@ export const ComposeForm: React.FC<
         className,
         classes.root,
         headless && classes.headless,
+        threadId && classes.withThread,
+        threadId && isShort && classes.isShort,
         visibility === 'direct' && classes.background,
       )}
     >
@@ -82,6 +95,11 @@ export const ComposeForm: React.FC<
           noMinimize={noMinimize}
           closeOnlyToCancel={closeOnlyToCancel}
         />
+      )}
+
+      {threadId && (
+        // What scrolls depends on isShort, so start over when it changes.
+        <ComposeThread key={`${threadId}-${isShort}`} replyId={threadId} />
       )}
 
       <div className={classes.toolbar}>
@@ -97,7 +115,7 @@ export const ComposeForm: React.FC<
         aria-describedby={hintsId}
         beforeTextArea={
           <>
-            <ComposeReply />
+            {!threadId && <ComposeReply />}
 
             <ComposeSensitiveField />
           </>
