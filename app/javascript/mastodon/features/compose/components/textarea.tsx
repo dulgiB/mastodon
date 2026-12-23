@@ -19,6 +19,7 @@ import type { OnSuggestionSelect } from '@/mastodon/components/autosuggest/hooks
 import { useAutosuggestFloatingMenu } from '@/mastodon/components/autosuggest/hooks';
 import { AutosuggestMenu } from '@/mastodon/components/autosuggest/list';
 import { TextArea } from '@/mastodon/components/form_fields';
+import { useKeepScrollOnResize } from '@/mastodon/hooks/useKeepScrollOnResize';
 import { useScrollSensor } from '@/mastodon/hooks/useScrollSensor';
 import { VERTICAL_LANG_CODES } from '@/mastodon/locales';
 import {
@@ -176,10 +177,13 @@ export const ComposeTextarea: React.FC<ComposeTextareaProps> = ({
     tolerance: 10,
   });
 
+  const wrapperRef = useKeepScrollOnResize<HTMLDivElement>();
+
   const textAreaProps = mergeProps(props, sourceProps);
 
   return (
     <div
+      ref={wrapperRef}
       className={classes.textareaWrapper}
       data-scroll-down={!isInViewport}
       onScrollCapture={onScroll} // Requires capture so it fires before TextArea.
