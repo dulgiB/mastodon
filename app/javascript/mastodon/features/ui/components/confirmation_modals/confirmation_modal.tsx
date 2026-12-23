@@ -23,6 +23,8 @@ interface ConfirmationModalProps {
   secondary?: React.ReactNode;
   onSecondary?: () => void;
   onConfirm: () => void | Promise<void>;
+  /** Runs in place of `onClose` when the cancel button is pressed. */
+  onCancel?: () => void;
   noCloseOnConfirm?: boolean;
   extraContent?: React.ReactNode;
   children?: React.ReactNode;
@@ -43,6 +45,7 @@ export const ConfirmationModal: React.FC<
   cancel,
   onClose,
   onConfirm,
+  onCancel,
   secondary,
   onSecondary,
   extraContent,
@@ -88,7 +91,7 @@ export const ConfirmationModal: React.FC<
       </ModalShellBody>
 
       <ModalShellActions>
-        <Button onClick={onClose}>
+        <Button onClick={onCancel ?? onClose}>
           {cancel ?? (
             <FormattedMessage
               id='confirmation_modal.cancel'

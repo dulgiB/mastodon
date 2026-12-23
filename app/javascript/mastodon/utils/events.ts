@@ -9,3 +9,11 @@ export function isKeyComposing(event: React.KeyboardEvent) {
     event.nativeEvent.keyCode === 229
   );
 }
+
+/**
+ * Whippy Edition: a mousedown handler for buttons beside a text field. Leaves
+ * the focus, and with it a phone's keyboard, in the field.
+ */
+export function keepFocusOnMouseDown(event: { preventDefault: () => void }) {
+  event.preventDefault();
+}

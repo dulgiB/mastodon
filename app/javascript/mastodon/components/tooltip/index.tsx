@@ -43,6 +43,11 @@ interface TooltipProps extends Omit<
    * ID to provide an accessible label or description.
    */
   renderTextWhenClosed?: boolean;
+  /**
+   * Whippy Edition: a click opens and closes the tooltip, for elements whose
+   * only job is to show it. Without this, touch screens never do.
+   */
+  openOnClick?: boolean;
   children: (options: {
     getTooltipProps: GetTooltipProps;
     tooltipId: string;
@@ -57,6 +62,7 @@ export const Tooltip: React.FC<TooltipProps> = ({
   placement = 'bottom',
   offset = 4,
   renderTextWhenClosed = false,
+  openOnClick = false,
   id = '',
   className,
   children,
@@ -96,6 +102,15 @@ export const Tooltip: React.FC<TooltipProps> = ({
     setIsOpen(false);
   }, [clearOpenTimeout, isOpen]);
 
+  const toggle = useCallback(() => {
+    if (isOpen) {
+      close();
+    } else {
+      clearOpenTimeout();
+      setIsOpen(true);
+    }
+  }, [clearOpenTimeout, close, isOpen]);
+
   const handleFocus: React.FocusEventHandler = useCallback(
     (e) => {
       if (
@@ -122,7 +137,7 @@ export const Tooltip: React.FC<TooltipProps> = ({
     <T extends Record<string, unknown>>(outerProps: T) => {
       const referenceProps = {
         ref: setReferenceElement,
-        onClick: close,
+        onClick: openOnClick ? toggle : close,
         onMouseEnter: open,
         onMouseLeave: close,
         onFocus: handleFocus,
@@ -131,7 +146,7 @@ export const Tooltip: React.FC<TooltipProps> = ({
 
       return mergeProps(outerProps, referenceProps);
     },
-    [close, handleFocus, open],
+    [close, handleFocus, open, openOnClick, toggle],
   );
 
   return (
