@@ -79,7 +79,7 @@ const ComposeSettingsInnerMenu: React.FC = () => {
         checked={quotePolicy === 'public'}
         onChange={onQuotePolicyChange}
         disabled={disablePublicQuotes}
-        keepMenuOpenOnClick
+        keepMenuOpenOnClick='popover'
       >
         <FormattedMessage
           id='visibility_modal.quote_public'
@@ -93,7 +93,7 @@ const ComposeSettingsInnerMenu: React.FC = () => {
         checked={quotePolicy === 'followers'}
         onChange={onQuotePolicyChange}
         disabled={disablePublicQuotes}
-        keepMenuOpenOnClick
+        keepMenuOpenOnClick='popover'
       >
         <FormattedMessage
           id='compose.visibility.quote_policy.followers'
@@ -114,7 +114,7 @@ const ComposeSettingsInnerMenu: React.FC = () => {
             />
           )
         }
-        keepMenuOpenOnClick
+        keepMenuOpenOnClick='popover'
       >
         <FormattedMessage
           id='visibility_modal.quote_nobody'
