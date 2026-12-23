@@ -149,6 +149,13 @@
   background: rgb(0 0 0 / 40%);
 }
 
+// Bird UI outlines every focused input. The content warning's row already
+// shows the focus around the whole field, so the input's own outline made a
+// second frame inside it.
+:root ._feat_compose__sensitiveWrapper ._feat_compose__sensitive:focus {
+  outline: none;
+}
+
 // Archive is a nav item this fork adds (navigation_panel/index.tsx, icon
 // 'archive'). Bird UI blanks every `.column-link .icon path` and paints a
 // --icon-* data URI back over it, but it only ships URIs for the nav items
