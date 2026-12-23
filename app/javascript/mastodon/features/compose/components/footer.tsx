@@ -25,6 +25,7 @@ import {
   useAppDispatch,
   useAppSelector,
 } from '@/mastodon/store';
+import { keepFocusOnMouseDown } from '@/mastodon/utils/events';
 
 import classes from '../styles.module.scss';
 
@@ -101,6 +102,7 @@ export const ComposeFooter: React.FC<{ onEmojiPick: OnEmojiPick }> = ({
         size='sm'
         icon={MarkdownLogoIcon}
         aria-pressed={isMarkdown}
+        onMouseDown={keepFocusOnMouseDown}
         onClick={handleMarkdown}
       >
         {isMarkdown ? (

@@ -1,5 +1,3 @@
-import { useCallback } from 'react';
-
 import { FormattedMessage } from 'react-intl';
 
 import { InfoIcon, WarningIcon } from '@phosphor-icons/react';
@@ -8,6 +6,7 @@ import { Icon } from '@/mastodon/components/icon';
 import { Tooltip } from '@/mastodon/components/tooltip';
 import { selectAccountStatus } from '@/mastodon/selectors/statuses';
 import { createAppSelector, useAppSelector } from '@/mastodon/store';
+import { keepFocusOnMouseDown } from '@/mastodon/utils/events';
 
 import classes from '../styles.module.scss';
 
@@ -35,11 +34,6 @@ const selectIsFollowersReply = createAppSelector(
 export const ComposeNotice: React.FC = () => {
   const isDirect = useAppSelector(selectComposePrivacy) === 'direct';
   const replyFollowersHandle = useAppSelector(selectIsFollowersReply);
-
-  // Leave the focus, and with it a phone's keyboard, in the text field.
-  const keepFocus: React.MouseEventHandler = useCallback((event) => {
-    event.preventDefault();
-  }, []);
 
   if (!isDirect && !replyFollowersHandle) {
     return null;
@@ -70,7 +64,7 @@ export const ComposeNotice: React.FC = () => {
     >
       {({ getTooltipProps, tooltipId }) => (
         <button
-          {...getTooltipProps({ onMouseDown: keepFocus })}
+          {...getTooltipProps({ onMouseDown: keepFocusOnMouseDown })}
           type='button'
           aria-labelledby={tooltipId}
           className={classes.notice}
