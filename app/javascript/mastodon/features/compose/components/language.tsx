@@ -3,21 +3,21 @@ import { useCallback, useId, useMemo, useState } from 'react';
 
 import { defineMessages, FormattedMessage, useIntl } from 'react-intl';
 
-import { MagnifyingGlassIcon, TranslateIcon } from '@phosphor-icons/react';
+import { MagnifyingGlassIcon } from '@phosphor-icons/react';
 
 import { changeComposeLanguage } from '@/mastodon/actions/compose';
 import { saveSettings } from '@/mastodon/actions/settings';
-import { Button } from '@/mastodon/components/button';
 import { Combobox } from '@/mastodon/components/form_fields';
 import { ComboboxMenuItem } from '@/mastodon/components/form_fields/combobox_field';
+import { useMenuContext } from '@/mastodon/components/menu';
 import { PopoverMenuCard } from '@/mastodon/components/menu/card';
-import { useToggle } from '@/mastodon/hooks/useToggle';
 import { languages as initialStateLanguages } from '@/mastodon/initial_state';
 import { useAppDispatch, useAppSelector } from '@/mastodon/store';
 
 import classes from '../styles.module.scss';
 
 import { useLanguageList } from './hooks';
+import { ComposeSettingRow } from './setting_row';
 
 const messages = defineMessages({
   searchPlaceholder: {
@@ -33,50 +33,44 @@ function getLanguageNameFromCode(code: string) {
   return language ? language[1] : undefined;
 }
 
-export const LanguageButton: React.FC = () => {
+/** Whippy Edition: an item of the settings menu rather than a button of its own. */
+export const LanguageMenuItem: React.FC<{ onOpen: () => void }> = ({
+  onOpen,
+}) => {
   const langCode = useAppSelector(
     (state) => state.compose.get('language') as string,
   );
 
-  const [isOpen, { onToggle: toggle, onFalse: close }] = useToggle(false);
-  const [triggerElement, setTriggerElement] =
-    useState<HTMLButtonElement | null>(null);
+  return (
+    <ComposeSettingRow
+      onClick={onOpen}
+      value={getLanguageNameFromCode(langCode) ?? langCode}
+    >
+      <FormattedMessage id='about.language_label' defaultMessage='Language' />
+    </ComposeSettingRow>
+  );
+};
+
+/** Must be inside the <Menu> whose trigger the list is to open from. */
+export const LanguagePopover: React.FC<{
+  isOpen: boolean;
+  onClose: () => void;
+}> = ({ isOpen, onClose }) => {
+  const { popover } = useMenuContext();
 
   return (
-    <>
-      <Button
-        ref={setTriggerElement}
-        size='sm'
-        leadingIcon={TranslateIcon}
-        aria-expanded={isOpen}
-        tooltip={{
-          type: 'description',
-          text: (
-            <FormattedMessage
-              id='compose.language.change'
-              defaultMessage='Change language'
-            />
-          ),
-        }}
-        onClick={toggle}
-      >
-        {langCode.toLocaleUpperCase()}
-        <span className='sr-only'>({getLanguageNameFromCode(langCode)})</span>
-      </Button>
-
-      <PopoverMenuCard
-        isOpen={isOpen}
-        placement='bottom-end'
-        strategy='fixed'
-        reference={triggerElement}
-        container={null}
-        className={classes.languageMenu}
-        maxWidth={280}
-        onClose={close}
-      >
-        <LanguageDropdown onClose={close} />
-      </PopoverMenuCard>
-    </>
+    <PopoverMenuCard
+      isOpen={isOpen}
+      placement='top-end'
+      strategy='fixed'
+      reference={popover.reference}
+      container={null}
+      className={classes.languageMenu}
+      maxWidth={280}
+      onClose={onClose}
+    >
+      <LanguageDropdown onClose={onClose} />
+    </PopoverMenuCard>
   );
 };
 

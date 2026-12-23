@@ -17,14 +17,11 @@ import { ComposeAttachments } from './components/attachments';
 import { ComposeFooter } from './components/footer';
 import { ComposeFormHeader } from './components/header';
 import { ComposeHints } from './components/hints';
-import { LanguageButton } from './components/language';
 import { ComposeReply } from './components/reply';
 import { selectComposePrivacy } from './components/selectors';
 import { ComposeSensitiveField } from './components/sensitive';
-import { ComposeSettingsMenu } from './components/settings';
 import { ComposeTextarea } from './components/textarea';
 import { ComposeThread } from './components/thread';
-import { ComposeVisibility } from './components/visibility';
 import classes from './styles.module.scss';
 
 interface ComposeFormProps {
@@ -101,14 +98,6 @@ export const ComposeForm: React.FC<
         // What scrolls depends on isShort, so start over when it changes.
         <ComposeThread key={`${threadId}-${isShort}`} replyId={threadId} />
       )}
-
-      <div className={classes.toolbar}>
-        <ComposeVisibility className={classes.flexGrowWrap} />
-
-        <LanguageButton />
-
-        <ComposeSettingsMenu />
-      </div>
 
       <ComposeTextarea
         autoFocus={autoFocus}
