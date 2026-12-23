@@ -120,6 +120,16 @@
     background-color: var(--color-bg-brand-base);
     border: 1px solid var(--color-bg-primary);
   }
+
+  // Whippy Edition: that place suits a line icon, but falls inside an avatar.
+  // Hang the dot on the avatar's corner instead, cut out by a wider ring.
+  &:has(:global(.account__avatar))::after {
+    box-sizing: content-box;
+    top: -4px;
+    left: auto;
+    inset-inline-end: -4px;
+    border-width: 2px;
+  }
 }
 
 .menuIndicatorIcon {

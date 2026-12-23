@@ -40,6 +40,10 @@ import classes from './trigger.module.scss';
 
 const NARROW_HEIGHT = 500;
 
+// Whippy Edition: about what a phone on its side has left above the keyboard,
+// too little to pin the composer's header and footer.
+const SHORT_HEIGHT = 300;
+
 const MINIMIZE: Keyframe[] = [
   { transform: 'translate(0, 0) scale(1)', opacity: 1, offset: 0 },
   { opacity: 1, offset: 0.7 },
@@ -290,7 +294,11 @@ export const ComposeButton: React.FC<{
           onClick={handleMinimizedTextClick}
         >
           {!isMinimized ? (
-            <ComposeForm className={classes.composeForm} />
+            <ComposeForm
+              className={classes.composeForm}
+              withThread={isFullscreen}
+              isShort={viewport.height < SHORT_HEIGHT}
+            />
           ) : (
             <ComposeFormHeader />
           )}
