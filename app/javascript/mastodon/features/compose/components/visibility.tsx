@@ -142,7 +142,7 @@ const ComposeVisibilityMenu: React.FC = () => {
           value='public'
           checked={privacy === 'public' || privacy === 'unlisted'}
           onChange={handlePrivacyChange}
-          keepMenuOpenOnClick
+          keepMenuOpenOnClick='popover'
         >
           <FormattedMessage id='privacy.public.short' defaultMessage='Public' />
         </MenuItemRadio>
@@ -152,7 +152,7 @@ const ComposeVisibilityMenu: React.FC = () => {
           value='private'
           checked={privacy === 'private'}
           onChange={handlePrivacyChange}
-          keepMenuOpenOnClick
+          keepMenuOpenOnClick='popover'
         >
           <FormattedMessage
             id='compose.privacy.followers'

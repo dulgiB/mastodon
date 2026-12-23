@@ -124,6 +124,38 @@
   --icon-direct-messages-active: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"%3E%3Cmask id="m"%3E%3Crect width="24" height="24" fill="%23fff"/%3E%3Cpolyline points="22,6 12,13 2,6" fill="none" stroke="%23000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/%3E%3C/mask%3E%3Cpath d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" fill="%231f1b23" stroke="%231f1b23" stroke-width="2" stroke-linejoin="round" mask="url(%23m)"/%3E%3Cpath d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" fill="none" stroke="%231f1b23" stroke-width="2" stroke-linejoin="round"/%3E%3C/svg%3E');
 }
 
+// Bird UI makes its menus text-only by hiding every item icon, which also
+// hides the check mark that is the only sign of the chosen item in a radio
+// menu (the composer's visibility and "Who can quote"). Show it there again,
+// in the accent colour along with the item's text, and the other items' icons
+// with it so that the labels line up.
+:is(._comp_menu__card, ._comp_bottom_sheet__sheet):has([role='menuitemradio'])
+  ._comp_menu__itemIcon {
+  display: block;
+  flex: 0 0 auto;
+  height: 18px;
+  width: 18px;
+}
+
+._comp_menu__item[role='menuitemradio'][aria-checked='true'] {
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+// Bird UI redefines --color-bg-overlay, upstream's 50% black scrim, as an
+// opaque card colour, so opening a menu on a phone blanked the whole page
+// behind the sheet. Give the sheet its scrim back.
+._comp_bottom_sheet__dialog._comp_bottom_sheet__dialog::backdrop {
+  background: rgb(0 0 0 / 40%);
+}
+
+// Bird UI outlines every focused input. The content warning's row already
+// shows the focus around the whole field, so the input's own outline made a
+// second frame inside it.
+:root ._feat_compose__sensitiveWrapper ._feat_compose__sensitive:focus {
+  outline: none;
+}
+
 // Archive is a nav item this fork adds (navigation_panel/index.tsx, icon
 // 'archive'). Bird UI blanks every `.column-link .icon path` and paints a
 // --icon-* data URI back over it, but it only ships URIs for the nav items
