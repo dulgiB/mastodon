@@ -59,7 +59,11 @@ type MenuItemProps<As extends React.ElementType> =
     description?: React.ReactNode;
     trailingContent?: React.ReactNode;
     iconClassName?: string;
-    keepMenuOpenOnClick?: boolean;
+    /**
+     * Whippy Edition: with 'popover', a menu shown as a bottom sheet closes
+     * all the same, after a moment that lets the new choice be seen.
+     */
+    keepMenuOpenOnClick?: boolean | 'popover';
     onClick?: React.MouseEventHandler;
   };
 
@@ -86,7 +90,11 @@ const MenuItemBase = <As extends React.ElementType>({
     (e) => {
       if (disabled) return;
 
-      if (!keepMenuOpenOnClick && isBottomSheet) {
+      if (keepMenuOpenOnClick === 'popover' && isBottomSheet) {
+        setTimeout(() => {
+          popover.closeMenu();
+        }, 250);
+      } else if (!keepMenuOpenOnClick && isBottomSheet) {
         popover.closeMenu();
       } else if (!keepMenuOpenOnClick) {
         // Closing with a short delay feels nicer than an instant close
