@@ -498,17 +498,19 @@ textarea.textarea {
     font-size: 14px;
   }
 
+  // 11px and the line's own leading put the first line's letters 14px under
+  // the rule above, the same as from the card's sides.
   .textarea {
     min-height: 124px;
     margin-inline: -6px;
-    padding: 6px;
+    padding: 11px 6px 6px;
     font-size: 15px;
     line-height: 22px;
   }
 
   .textareaMirror {
     margin-inline: -6px;
-    padding: 6px;
+    padding: 11px 6px 6px;
     font-size: 15px;
     line-height: 22px;
   }
