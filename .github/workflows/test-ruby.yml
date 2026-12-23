@@ -17,6 +17,34 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Whippy Edition: a pull request that only touches the web interface can't
+  # change what the Ruby and search suites cover, so they are skipped there.
+  # The build and end-to-end jobs still run, and pushes to the branches listed
+  # above always run everything.
+  pathcheck:
+    name: Check for changes beyond the web interface
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      backend: ${{ github.event_name != 'pull_request' || steps.filter.outputs.backend == 'true' }}
+    steps:
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4
+        if: github.event_name == 'pull_request'
+        id: filter
+        with:
+          # A file counts when it matches every pattern, i.e. when it is outside
+          # these folders. The rest of app/javascript stays in: Rails itself
+          # reads the inline scripts, images and icons.
+          predicate-quantifier: every
+          filters: |
+            backend:
+              - '**'
+              - '!app/javascript/mastodon/**'
+              - '!app/javascript/styles/**'
+
   build:
     name: build (production)
     runs-on: ubuntu-26.04
@@ -74,7 +102,9 @@ jobs:
     timeout-minutes: 60
 
     needs:
+      - pathcheck
       - build
+    if: needs.pathcheck.outputs.backend == 'true'
 
     services:
       postgres:
@@ -275,7 +305,9 @@ jobs:
     timeout-minutes: 30
 
     needs:
+      - pathcheck
       - build
+    if: needs.pathcheck.outputs.backend == 'true'
 
     services:
       postgres:

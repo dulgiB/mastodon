@@ -35,7 +35,10 @@ export function useOnClickOutside(
         if (
           excludedElement &&
           (excludedElement === event.target ||
-            excludedElement.contains(event.target as Node))
+            excludedElement.contains(event.target as Node) ||
+            // Whippy Edition: the click may have removed its own target, as
+            // the pages of the composer's settings menu do.
+            event.composedPath().includes(excludedElement))
         ) {
           return;
         }
