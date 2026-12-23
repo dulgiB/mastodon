@@ -57,6 +57,13 @@ export const LanguagePopover: React.FC<{
   onClose: () => void;
 }> = ({ isOpen, onClose }) => {
   const { popover } = useMenuContext();
+  const { openMenu } = popover;
+
+  // Back to the menu, as the other settings stay in it after a choice too.
+  const handleSelected = useCallback(() => {
+    onClose();
+    openMenu();
+  }, [onClose, openMenu]);
 
   return (
     <PopoverMenuCard
@@ -69,7 +76,7 @@ export const LanguagePopover: React.FC<{
       maxWidth={280}
       onClose={onClose}
     >
-      <LanguageDropdown onClose={onClose} />
+      <LanguageDropdown onClose={handleSelected} />
     </PopoverMenuCard>
   );
 };

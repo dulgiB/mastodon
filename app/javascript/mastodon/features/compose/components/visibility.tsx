@@ -68,7 +68,7 @@ export const ComposeVisibilityMenuItems: React.FC = () => {
         onChange={handlePrivacyChange}
         disabled={isEditing}
         description={isPublic && editingHint}
-        keepMenuOpenOnClick='briefly'
+        keepMenuOpenOnClick
       >
         <FormattedMessage id='privacy.public.short' defaultMessage='Public' />
       </MenuItemRadio>
@@ -80,7 +80,7 @@ export const ComposeVisibilityMenuItems: React.FC = () => {
         onChange={handlePrivacyChange}
         disabled={isEditing}
         description={privacy === 'private' && editingHint}
-        keepMenuOpenOnClick='briefly'
+        keepMenuOpenOnClick
       >
         <FormattedMessage
           id='compose.privacy.followers'

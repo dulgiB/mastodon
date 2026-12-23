@@ -243,7 +243,7 @@ const ComposeQuotePolicyMenuItems: React.FC = () => {
         checked={quotePolicy === 'public'}
         onChange={onQuotePolicyChange}
         disabled={disablePublicQuotes}
-        keepMenuOpenOnClick='briefly'
+        keepMenuOpenOnClick
       >
         <QuotePolicyText policy='public' />
       </MenuItemRadio>
@@ -254,7 +254,7 @@ const ComposeQuotePolicyMenuItems: React.FC = () => {
         checked={quotePolicy === 'followers'}
         onChange={onQuotePolicyChange}
         disabled={disablePublicQuotes}
-        keepMenuOpenOnClick='briefly'
+        keepMenuOpenOnClick
       >
         <QuotePolicyText policy='followers' />
       </MenuItemRadio>
@@ -272,7 +272,7 @@ const ComposeQuotePolicyMenuItems: React.FC = () => {
             />
           )
         }
-        keepMenuOpenOnClick='briefly'
+        keepMenuOpenOnClick
       >
         <QuotePolicyText policy='nobody' />
       </MenuItemRadio>
