@@ -3,6 +3,8 @@ import { useCallback } from 'react';
 import { defineMessages, useIntl } from 'react-intl';
 
 import { replyComposeById } from '@/mastodon/actions/compose_typed';
+import { closeModal } from '@/mastodon/actions/modal';
+import { resumeComposer } from '@/mastodon/reducers/slices/composer';
 import { editStatus } from 'mastodon/actions/statuses';
 import { useAppDispatch, useAppSelector } from 'mastodon/store';
 
@@ -54,6 +56,13 @@ const DiscardDraftConfirmationModal: React.FC<
   } & BaseConfirmationModalProps
 > = ({ onConfirm, onClose }) => {
   const intl = useIntl();
+  const dispatch = useAppDispatch();
+  // Whippy Edition: on a phone the draft is out of sight at this point, so
+  // closing the dialog alone looks as if the button did nothing.
+  const handleResume = useCallback(() => {
+    dispatch(closeModal({ modalType: undefined, ignoreFocus: true }));
+    dispatch(resumeComposer());
+  }, [dispatch]);
   const isEditing = useAppSelector((state) => !!state.compose.get('id'));
 
   const contextualMessages = isEditing ? editMessages : postMessages;
@@ -65,6 +74,7 @@ const DiscardDraftConfirmationModal: React.FC<
       cancel={intl.formatMessage(contextualMessages.cancel)}
       confirm={intl.formatMessage(messages.confirm)}
       onConfirm={onConfirm}
+      onCancel={handleResume}
       onClose={onClose}
     />
   );

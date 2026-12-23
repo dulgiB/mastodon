@@ -8,6 +8,7 @@ import { IconButton } from '@/mastodon/components/button';
 import {
   closeComposer,
   minimizeComposerToggle,
+  selectComposerIsChanged,
   selectIsMinimized,
 } from '@/mastodon/reducers/slices/composer';
 import {
@@ -80,6 +81,10 @@ export const ComposeFormHeader: React.FC<{
   const dispatch = useAppDispatch();
   const titleMessage = useAppSelector(selectComposeFormTitle);
   const isMinimized = useAppSelector(selectIsMinimized);
+  // Whippy Edition: minimizing keeps a draft at hand. With nothing written
+  // yet it would only do what the close button does, so it is left out.
+  const isChanged = useAppSelector(selectComposerIsChanged);
+  const showMinimize = !noMinimize && (isMinimized || isChanged);
   const isNewPost = useAppSelector(
     (state) => selectComposeType(state) === 'post' && !state.compose.get('id'),
   );
@@ -108,7 +113,7 @@ export const ComposeFormHeader: React.FC<{
     <header className={classes.header}>
       <h2 id={id}>{intl.formatMessage(titleMessage)}</h2>
 
-      {!noMinimize && (
+      {showMinimize && (
         <IconButton
           size='sm'
           variant='ghost'
