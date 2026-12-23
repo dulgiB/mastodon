@@ -188,6 +188,16 @@ export const initializeComposer = createAppThunk(
   },
 );
 
+/**
+ * Whippy Edition: puts the cursor after the draft, to go on writing it. The
+ * text field is a new one whenever the composer opens, with its cursor at the
+ * start.
+ */
+const focusDraftEnd = createAppThunk((_arg, { dispatch, getState }) => {
+  const { length } = getState().compose.get('text', '') as string;
+  dispatch(requestComposerFocus({ start: length, end: length }));
+});
+
 export const minimizeComposerToggle = createAppThunk(
   (_arg, { dispatch, getState }) => {
     dispatch(composerSlice.actions.minimizeComposerToggle());
@@ -195,6 +205,8 @@ export const minimizeComposerToggle = createAppThunk(
     const displayState = getState().composer.displayState;
     if (displayState !== 'showing') {
       dispatch(clearComposeSuggestions());
+    } else {
+      dispatch(focusDraftEnd());
     }
   },
 );
@@ -291,9 +303,13 @@ export const openNewComposer = createAppThunk(
  * for the dialogs that offer to go back to it. The composer may be minimized
  * or hidden behind them.
  */
-export const resumeComposer = createAppThunk((_arg, { dispatch }) => {
+export const resumeComposer = createAppThunk((_arg, { dispatch, getState }) => {
+  if (getState().composer.displayState === 'showing') {
+    dispatch(requestComposerFocus());
+    return;
+  }
   dispatch(composerSlice.actions.showComposer());
-  dispatch(requestComposerFocus());
+  dispatch(focusDraftEnd());
 });
 
 export const resetComposer = createAppThunk((_arg, { dispatch }) => {

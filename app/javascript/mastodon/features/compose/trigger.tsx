@@ -19,6 +19,7 @@ import { PenNibIcon, ReadCvLogoIcon } from '@phosphor-icons/react';
 import type { IconButtonProps } from '@/mastodon/components/button';
 import { IconButton } from '@/mastodon/components/button';
 import { useBodyScrollLock } from '@/mastodon/hooks/useBodyScrollLock';
+import { useCloseOnHistoryBack } from '@/mastodon/hooks/useCloseOnHistoryBack';
 import { useConfirmBeforePageClose } from '@/mastodon/hooks/useConfirmBeforePageClose';
 import { useViewportSize } from '@/mastodon/hooks/useViewportSize';
 import { useIdentity } from '@/mastodon/identity_context';
@@ -30,6 +31,7 @@ import {
   showComposer,
 } from '@/mastodon/reducers/slices/composer';
 import { useAppDispatch, useAppSelector } from '@/mastodon/store';
+import { invokeVirtualIosKeyboard } from '@/mastodon/utils/invoke_virtual_ios_keyboard';
 import { includeMultiColumnPaths } from '@/mastodon/utils/react_router';
 
 import { BREAKPOINTS, useBreakpoint } from '../ui/hooks/useBreakpoint';
@@ -104,7 +106,10 @@ export const ComposeButton: React.FC<{
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasMobileMenu]);
 
-  const toggleMinimize = useCallback(() => {
+  const handleDraftOpen = useCallback(() => {
+    // Whippy Edition: the text field only appears once the transition is over,
+    // too late for iOS to bring up the keyboard for it.
+    invokeVirtualIosKeyboard();
     dispatch(minimizeComposerToggle());
   }, [dispatch]);
 
@@ -211,6 +216,10 @@ export const ComposeButton: React.FC<{
     dispatch(closeOrMinimizeComposer());
   }, [dispatch]);
 
+  // Whippy Edition: on a phone the composer looks like a page of its own, so
+  // going back puts it away rather than leaving the page behind it.
+  useCloseOnHistoryBack(isPopupShowing && isMobile, handleOverlayClick);
+
   const { signedIn } = useIdentity();
   if (!signedIn) {
     return null;
@@ -234,7 +243,7 @@ export const ComposeButton: React.FC<{
       return (
         <FloatingActionButton
           icon={ReadCvLogoIcon}
-          onClick={toggleMinimize}
+          onClick={handleDraftOpen}
           {...floatingButtonProps}
           hidden={false} // never hide minimized composer button
         >
