@@ -286,6 +286,16 @@ export const openNewComposer = createAppThunk(
   },
 );
 
+/**
+ * Whippy Edition: brings the draft back on screen and puts the cursor in it,
+ * for the dialogs that offer to go back to it. The composer may be minimized
+ * or hidden behind them.
+ */
+export const resumeComposer = createAppThunk((_arg, { dispatch }) => {
+  dispatch(composerSlice.actions.showComposer());
+  dispatch(requestComposerFocus());
+});
+
 export const resetComposer = createAppThunk((_arg, { dispatch }) => {
   dispatch(composerSlice.actions.reset());
   dispatch(composerSlice.actions.hideComposer());

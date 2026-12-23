@@ -12,8 +12,8 @@ import {
 } from '@/mastodon/components/modal_shell/redesign';
 import {
   openNewComposer,
-  requestComposerFocus,
   resetComposer,
+  resumeComposer,
 } from '@/mastodon/reducers/slices/composer';
 import { useAppDispatch, useAppSelector } from '@/mastodon/store';
 
@@ -33,9 +33,10 @@ const ComposerModalCancelConfirm: React.FC<{ openNew?: boolean }> = ({
   }, [dispatch, openNew]);
   const handleContinue = useCallback(() => {
     dispatch(
-      closeModal({ modalType: 'COMPOSER_DRAFT_DELETE', ignoreFocus: false }),
+      // The focus goes to the draft, not back to the button behind the dialog.
+      closeModal({ modalType: 'COMPOSER_DRAFT_DELETE', ignoreFocus: true }),
     );
-    dispatch(requestComposerFocus());
+    dispatch(resumeComposer());
   }, [dispatch]);
 
   const isEditing = useAppSelector((state) => !!state.compose.get('id'));
