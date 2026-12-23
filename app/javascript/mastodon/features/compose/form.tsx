@@ -6,6 +6,8 @@ import classNames from 'classnames';
 import { insertEmojiCompose } from '@/mastodon/actions/compose';
 import type { OnEmojiPick } from '@/mastodon/components/emoji/picker';
 import { normalizeKey } from '@/mastodon/components/hotkeys/utils';
+import { useKeepScrollOnResize } from '@/mastodon/hooks/useKeepScrollOnResize';
+import { useMergedRefs } from '@/mastodon/hooks/useMergedRefs';
 import {
   closeOrMinimizeComposer,
   getComposerTextarea,
@@ -55,6 +57,7 @@ export const ComposeForm: React.FC<
   closeOnlyToCancel,
   withThread,
   isShort,
+  ref,
   ...props
 }) => {
   const replyId = useAppSelector(
@@ -68,12 +71,18 @@ export const ComposeForm: React.FC<
     closeOnEscape: !inline,
   });
 
+  const mergedRef = useMergedRefs(
+    ref,
+    useKeepScrollOnResize<HTMLFormElement>(),
+  );
+
   const titleId = useId();
   const hintsId = useId();
 
   return (
     <form
       {...props}
+      ref={mergedRef}
       role={inline ? undefined : 'dialog'}
       onSubmit={onSubmit}
       aria-labelledby={titleId}
