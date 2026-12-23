@@ -31,6 +31,7 @@ import {
   showComposer,
 } from '@/mastodon/reducers/slices/composer';
 import { useAppDispatch, useAppSelector } from '@/mastodon/store';
+import { invokeVirtualIosKeyboard } from '@/mastodon/utils/invoke_virtual_ios_keyboard';
 import { includeMultiColumnPaths } from '@/mastodon/utils/react_router';
 
 import { BREAKPOINTS, useBreakpoint } from '../ui/hooks/useBreakpoint';
@@ -105,7 +106,10 @@ export const ComposeButton: React.FC<{
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasMobileMenu]);
 
-  const toggleMinimize = useCallback(() => {
+  const handleDraftOpen = useCallback(() => {
+    // Whippy Edition: the text field only appears once the transition is over,
+    // too late for iOS to bring up the keyboard for it.
+    invokeVirtualIosKeyboard();
     dispatch(minimizeComposerToggle());
   }, [dispatch]);
 
@@ -239,7 +243,7 @@ export const ComposeButton: React.FC<{
       return (
         <FloatingActionButton
           icon={ReadCvLogoIcon}
-          onClick={toggleMinimize}
+          onClick={handleDraftOpen}
           {...floatingButtonProps}
           hidden={false} // never hide minimized composer button
         >
