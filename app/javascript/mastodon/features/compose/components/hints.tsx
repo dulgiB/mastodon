@@ -10,7 +10,6 @@ import { Button } from '@/mastodon/components/button';
 import { Callout } from '@/mastodon/components/callout/redesign';
 import { Icon } from '@/mastodon/components/icon';
 import { useToggle } from '@/mastodon/hooks/useToggle';
-import { selectAccountStatus } from '@/mastodon/selectors/statuses';
 import {
   createAppSelector,
   useAppDispatch,
@@ -35,26 +34,10 @@ const selectComposeAttachmentsWithoutAlt = createAppSelector(
   }),
 );
 
-const selectIsFollowersReply = createAppSelector(
-  [
-    (state) =>
-      selectAccountStatus(
-        state,
-        state.compose.get('in_reply_to') as null | string,
-      ),
-    (state) => state.meta.get('me') as string | null,
-  ],
-  (status, me) =>
-    status?.visibility === 'private' && status.account.id !== me
-      ? status.account.acct
-      : null,
-);
-
 export const ComposeHints = (props: React.ComponentPropsWithRef<'div'>) => {
   const { count, missingAlt } = useAppSelector(
     selectComposeAttachmentsWithoutAlt,
   );
-  const replyFollowersHandle = useAppSelector(selectIsFollowersReply);
 
   const lang = useAppSelector(
     (state) => state.compose.get('language') as string,
@@ -85,19 +68,6 @@ export const ComposeHints = (props: React.ComponentPropsWithRef<'div'>) => {
           defaultMessage='Post exceeds character maximum'
         />
       </ComposerError>,
-    );
-  }
-
-  if (replyFollowersHandle) {
-    messages.push(
-      defaultWrapper(
-        <FormattedMessage
-          id='compose.hints.followers-reply'
-          defaultMessage="You're replying to a followers-only post. People not following {user} might see your reply without the context of what you’re replying to."
-          values={{ user: `@${replyFollowersHandle}` }}
-        />,
-        'followers-reply',
-      ),
     );
   }
 

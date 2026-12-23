@@ -18,7 +18,9 @@ import { isKeyComposing } from '@/mastodon/utils/events';
 
 import classes from '../styles.module.scss';
 
+import { ComposeNotice } from './notice';
 import { selectComposeSensitive } from './selectors';
+import { ComposeSettingsMenu } from './settings';
 
 const messages = defineMessages({
   placeholder: {
@@ -80,25 +82,32 @@ export const ComposeSensitiveField: React.FC<
   const [focused, { onTrue: onFocus, onFalse: onBlur }] = useToggle();
 
   return (
-    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
-    <div
-      className={classes.sensitiveWrapper}
-      data-contents={!!sensitiveText}
-      onClick={onWrapperClick}
-    >
-      <Icon icon={focused || sensitive ? EyeSlashIcon : PlusIcon} />
-      <TextInput
-        {...props}
-        ref={inputRef}
-        aria-required='true'
-        value={sensitiveText}
-        onChange={onChange}
-        onKeyDown={onKeyDown}
-        onFocus={onFocus}
-        onBlur={onBlur}
-        className={classes.sensitive}
-        placeholder={intl.formatMessage(messages.placeholder)}
-      />
+    <div className={classes.sensitiveRow}>
+      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
+      <div
+        className={classes.sensitiveWrapper}
+        data-contents={!!sensitiveText}
+        onClick={onWrapperClick}
+      >
+        <Icon icon={focused || sensitive ? EyeSlashIcon : PlusIcon} />
+        <TextInput
+          {...props}
+          ref={inputRef}
+          aria-required='true'
+          value={sensitiveText}
+          onChange={onChange}
+          onKeyDown={onKeyDown}
+          onFocus={onFocus}
+          onBlur={onBlur}
+          className={classes.sensitive}
+          placeholder={intl.formatMessage(messages.placeholder)}
+        />
+      </div>
+
+      <div className={classes.sensitiveActions}>
+        <ComposeNotice />
+        <ComposeSettingsMenu />
+      </div>
     </div>
   );
 };
