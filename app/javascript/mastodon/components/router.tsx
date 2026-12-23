@@ -20,6 +20,8 @@ import type { FocusTarget } from './navigation_focus_target';
 interface MastodonLocationState {
   fromMastodon?: boolean;
   mastodonModalKey?: string;
+  // Whippy Edition: see hooks/useCloseOnHistoryBack.
+  closeOnBackId?: string;
   // Controls which element is focused after a navigation.
   // Set to `false` to prevent navigation focus.
   focusTarget?: FocusTarget;

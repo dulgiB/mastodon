@@ -19,6 +19,7 @@ import { PenNibIcon, ReadCvLogoIcon } from '@phosphor-icons/react';
 import type { IconButtonProps } from '@/mastodon/components/button';
 import { IconButton } from '@/mastodon/components/button';
 import { useBodyScrollLock } from '@/mastodon/hooks/useBodyScrollLock';
+import { useCloseOnHistoryBack } from '@/mastodon/hooks/useCloseOnHistoryBack';
 import { useConfirmBeforePageClose } from '@/mastodon/hooks/useConfirmBeforePageClose';
 import { useViewportSize } from '@/mastodon/hooks/useViewportSize';
 import { useIdentity } from '@/mastodon/identity_context';
@@ -210,6 +211,10 @@ export const ComposeButton: React.FC<{
   const handleOverlayClick = useCallback(() => {
     dispatch(closeOrMinimizeComposer());
   }, [dispatch]);
+
+  // Whippy Edition: on a phone the composer looks like a page of its own, so
+  // going back puts it away rather than leaving the page behind it.
+  useCloseOnHistoryBack(isPopupShowing && isMobile, handleOverlayClick);
 
   const { signedIn } = useIdentity();
   if (!signedIn) {
