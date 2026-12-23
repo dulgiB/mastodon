@@ -84,12 +84,17 @@ export const ComposeThread: React.FC<{ replyId: string }> = ({ replyId }) => {
 
 /**
  * Opens the thread at its end, the post replied to, and holds that place while
- * earlier posts load in above, the on-screen keyboard takes its share of the
- * height or the text area below grows.
+ * earlier posts load in above, the on-screen keyboard comes and goes or the
+ * text area below grows.
  */
 function useKeepReplyInView(postCount: number) {
   const contentRef = useRef<HTMLDivElement>(null);
-  const isTouched = useRef(false);
+  // How far down the thread the lower edge of the visible part is, or null for
+  // its end until the reader touches it. The scroll position can't stand in for
+  // this: the browser caps it while the keyboard is away and more posts fit.
+  const readTo = useRef<number | null>(null);
+  const appliedScroll = useRef(0);
+  const scrollerHeight = useRef(0);
   const threadHeight = useRef(0);
 
   const getScroller = useCallback(() => {
@@ -100,18 +105,24 @@ function useKeepReplyInView(postCount: number) {
     return node;
   }, []);
 
+  const applyScroll = useCallback((scroller: HTMLElement) => {
+    scrollerHeight.current = scroller.clientHeight;
+    scroller.scrollTop =
+      (readTo.current ?? scroller.scrollHeight) - scroller.clientHeight;
+    appliedScroll.current = scroller.scrollTop;
+  }, []);
+
   useLayoutEffect(() => {
     const scroller = getScroller();
     const height = contentRef.current?.offsetHeight ?? 0;
+    if (readTo.current !== null) {
+      readTo.current += height - threadHeight.current;
+    }
     if (scroller) {
-      if (isTouched.current) {
-        scroller.scrollTop += height - threadHeight.current;
-      } else {
-        scroller.scrollTop = scroller.scrollHeight;
-      }
+      applyScroll(scroller);
     }
     threadHeight.current = height;
-  }, [getScroller, postCount]);
+  }, [applyScroll, getScroller, postCount]);
 
   useEffect(() => {
     const content = contentRef.current;
@@ -120,34 +131,41 @@ function useKeepReplyInView(postCount: number) {
       return;
     }
 
-    let scrollerHeight = scroller.clientHeight;
     const observer = new ResizeObserver(() => {
-      if (!isTouched.current) {
-        scroller.scrollTop = scroller.scrollHeight;
-      } else {
-        scroller.scrollTop += scrollerHeight - scroller.clientHeight;
-      }
-      scrollerHeight = scroller.clientHeight;
+      applyScroll(scroller);
       threadHeight.current = content.offsetHeight;
     });
     observer.observe(content);
     observer.observe(scroller);
 
     const handleTouch = () => {
-      isTouched.current = true;
+      readTo.current ??= scroller.scrollTop + scroller.clientHeight;
+    };
+    const handleScroll = () => {
+      // Leave out the browser's own adjustment to a new height and ours.
+      if (
+        scroller.clientHeight !== scrollerHeight.current ||
+        Math.abs(scroller.scrollTop - appliedScroll.current) < 1
+      ) {
+        return;
+      }
+      readTo.current = scroller.scrollTop + scroller.clientHeight;
+      appliedScroll.current = scroller.scrollTop;
     };
     const events = ['pointerdown', 'wheel', 'keydown'] as const;
     for (const event of events) {
       scroller.addEventListener(event, handleTouch, { passive: true });
     }
+    scroller.addEventListener('scroll', handleScroll, { passive: true });
 
     return () => {
       observer.disconnect();
       for (const event of events) {
         scroller.removeEventListener(event, handleTouch);
       }
+      scroller.removeEventListener('scroll', handleScroll);
     };
-  }, [getScroller]);
+  }, [applyScroll, getScroller]);
 
   return contentRef;
 }
