@@ -70,6 +70,12 @@
   cursor: auto;
 }
 
+// Whippy Edition: keep the line breaks and spacing of a content warning.
+.spoilerText {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .connectNextReply {
   position: relative;
 
