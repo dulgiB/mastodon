@@ -5,14 +5,11 @@ import { defineMessages, useIntl } from 'react-intl';
 import { EyeSlashIcon, PlusIcon } from '@phosphor-icons/react';
 
 import { changeComposeSpoilerText } from '@/mastodon/actions/compose';
-import { TextInput } from '@/mastodon/components/form_fields';
+import { TextArea } from '@/mastodon/components/form_fields';
 import { normalizeKey } from '@/mastodon/components/hotkeys/utils';
 import { Icon } from '@/mastodon/components/icon';
 import { useToggle } from '@/mastodon/hooks/useToggle';
-import {
-  clearComposerErrors,
-  requestComposerFocus,
-} from '@/mastodon/reducers/slices/composer';
+import { clearComposerErrors } from '@/mastodon/reducers/slices/composer';
 import { useAppDispatch, useAppSelector } from '@/mastodon/store';
 import { isKeyComposing } from '@/mastodon/utils/events';
 
@@ -33,16 +30,17 @@ const messages = defineMessages({
   },
 });
 
-export const ComposeSensitiveField: React.FC<
-  React.ComponentPropsWithoutRef<'input'>
-> = (props) => {
+// Whippy Edition: a text area rather than an input, as content warnings here
+// double as calculations that take several lines. Enter breaks the line, and
+// the field grows with the text.
+export const ComposeSensitiveField: React.FC = () => {
   const { sensitive, sensitiveText } = useAppSelector(selectComposeSensitive);
 
   const intl = useIntl();
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const dispatch = useAppDispatch();
 
-  const onChange: React.ChangeEventHandler<HTMLInputElement> = useCallback(
+  const onChange: React.ChangeEventHandler<HTMLTextAreaElement> = useCallback(
     (event) => {
       dispatch(changeComposeSpoilerText(event.target.value));
       if (event.target.value) {
@@ -51,29 +49,23 @@ export const ComposeSensitiveField: React.FC<
     },
     [dispatch],
   );
-  const onKeyDown: React.KeyboardEventHandler<HTMLInputElement> = useCallback(
-    (event) => {
+  const onKeyDown: React.KeyboardEventHandler<HTMLTextAreaElement> =
+    useCallback((event) => {
       if (isKeyComposing(event)) {
         return;
       }
 
       const key = normalizeKey(event.key);
-      if (key === 'enter') {
-        event.preventDefault();
-        dispatch(requestComposerFocus());
-        return false;
-      } else if (key === 'escape') {
+      if (key === 'escape') {
         event.preventDefault();
         inputRef.current?.blur();
         return false;
       }
       return;
-    },
-    [dispatch],
-  );
+    }, []);
 
   const onWrapperClick: React.MouseEventHandler = useCallback((event) => {
-    if (event.target instanceof HTMLInputElement) {
+    if (event.target instanceof HTMLTextAreaElement) {
       return;
     }
     inputRef.current?.focus();
@@ -90,8 +82,9 @@ export const ComposeSensitiveField: React.FC<
         onClick={onWrapperClick}
       >
         <Icon icon={focused || sensitive ? EyeSlashIcon : PlusIcon} />
-        <TextInput
-          {...props}
+        <TextArea
+          autoSize
+          dir='auto'
           ref={inputRef}
           aria-required='true'
           value={sensitiveText}

@@ -129,7 +129,7 @@
     outline-offset: -2px;
 
     &,
-    input {
+    textarea {
       &::placeholder {
         color: transparent;
       }
@@ -139,7 +139,7 @@
 
 .sensitiveWrapper {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-1);
   margin-block-end: var(--space-half);
   color: var(--color-text-tertiary);
@@ -150,9 +150,12 @@
     color: var(--color-text-primary);
   }
 
+  // Whippy Edition: beside the first line when there are several.
   > svg {
+    flex-shrink: 0;
     width: 20px;
     height: 20px;
+    margin-block: calc((var(--row-height) - 20px) / 2);
     fill: currentColor;
   }
 }
@@ -162,12 +165,13 @@
 // it takes the focus when clicked, and shows it for anything within.
 .sensitiveRow {
   --action-size: 36px;
+  --row-height: var(--action-size);
 
   flex-shrink: 0;
   position: relative;
 
   .sensitiveWrapper {
-    min-height: var(--action-size);
+    min-height: var(--row-height);
     box-sizing: border-box;
     padding-block: 0;
     padding-inline-end: var(--action-size);
@@ -264,6 +268,12 @@
   padding: 0;
   border-radius: 0;
 
+  // Whippy Edition: one line fills the row, and further lines add to it.
+  padding-block: calc((var(--row-height) - 1lh) / 2);
+
+  // The shared field animates every property, which would lag behind the text here.
+  transition: none;
+
   // Whippy Edition: the row around the input shows the focus. TextInput's own
   // ring outranks the rule above and drew a second one inside it.
   .sensitiveWrapper &:focus {
@@ -306,7 +316,8 @@
   }
 }
 
-textarea.textarea {
+textarea.textarea,
+textarea.sensitive {
   resize: none;
 }
 
@@ -572,6 +583,7 @@ textarea.textarea {
 
     .sensitiveRow {
       --action-size: 28px;
+      --row-height: 32px;
 
       margin-inline: -14px;
     }
@@ -625,7 +637,6 @@ textarea.textarea {
   // The content warning: one ruled line rather than a field, the rule
   // running from edge to edge of the card.
   .sensitiveWrapper {
-    min-height: 32px;
     margin-block-end: 0;
     margin-inline: 0;
     padding-block: 0;
