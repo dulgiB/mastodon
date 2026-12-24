@@ -241,6 +241,7 @@ const QuotedStatusBody: React.FC<{
         &nbsp;
         <EmojiHTML
           as='span'
+          className={classes.spoilerText}
           htmlString={status.translation?.spoilerHtml ?? status.spoilerHtml}
           lang={status.translation?.language ?? status.language}
           extraEmojis={status.emojis}
