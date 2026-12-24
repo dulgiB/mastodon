@@ -82,7 +82,11 @@ export const StatusWarning: React.FC<{
           }
           wrapperId={wrapperId}
         >
-          <EmojiHTML htmlString={spoilerText} extraEmojis={status.emojis} />
+          <EmojiHTML
+            className={classes.spoilerText}
+            htmlString={spoilerText}
+            extraEmojis={status.emojis}
+          />
         </StatusWarningDisplay>
       )}
     </>
