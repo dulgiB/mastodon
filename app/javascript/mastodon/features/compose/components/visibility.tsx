@@ -2,14 +2,14 @@ import { useCallback } from 'react';
 
 import { FormattedMessage } from 'react-intl';
 
-import { ChatCircleDotsIcon } from '@phosphor-icons/react';
+import { ChatCircleDotsIcon, GlobeIcon, LockIcon } from '@phosphor-icons/react';
 
 import { changeComposeVisibility } from '@/mastodon/actions/compose_typed';
 import type { StatusVisibility } from '@/mastodon/api_types/statuses';
 import { MenuItem, MenuItemRadio } from '@/mastodon/components/menu';
 import { useAppDispatch, useAppSelector } from '@/mastodon/store';
 
-import { selectComposePrivacy } from './selectors';
+import { selectComposePrivacy, selectPrivateReplyWayBack } from './selectors';
 
 export const ComposeVisibilityButtonText: React.FC<{
   privacy: StatusVisibility;
@@ -117,6 +117,41 @@ export const ComposeSwitchToMessageItem: React.FC = () => {
           id='compose.post.to_message'
           defaultMessage='Convert to private message'
           description='Message refers to a direct message. For languages where this is confusing, "chat" or "direct message" can be used.'
+        />
+      )}
+    </MenuItem>
+  );
+};
+
+/** Whippy Edition: undoes "Reply privately instead", which had no way back. */
+export const ComposeLeavePrivateReplyItem: React.FC = () => {
+  const visibility = useAppSelector(selectPrivateReplyWayBack);
+
+  const dispatch = useAppDispatch();
+  const handleLeavePrivateReply = useCallback(() => {
+    if (visibility) {
+      dispatch(changeComposeVisibility(visibility));
+    }
+  }, [dispatch, visibility]);
+
+  if (!visibility) {
+    return null;
+  }
+
+  return (
+    <MenuItem
+      icon={visibility === 'private' ? LockIcon : GlobeIcon}
+      onClick={handleLeavePrivateReply}
+    >
+      {visibility === 'private' ? (
+        <FormattedMessage
+          id='compose.post.to_followers_reply'
+          defaultMessage='Reply to followers instead'
+        />
+      ) : (
+        <FormattedMessage
+          id='compose.post.to_public_reply'
+          defaultMessage='Reply publicly instead'
         />
       )}
     </MenuItem>

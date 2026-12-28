@@ -5,6 +5,7 @@ import type { ApiQuotePolicy } from '@/mastodon/api_types/quotes';
 import { immutableListToSuggestions } from '@/mastodon/components/autosuggest/utils';
 import type { StatusVisibility } from '@/mastodon/models/status';
 import type { ComposeType } from '@/mastodon/reducers/slices/composer';
+import { selectPlainStatus } from '@/mastodon/selectors/statuses';
 import { createAppSelector } from '@/mastodon/store';
 import { DAY, MINUTE } from '@/mastodon/utils/time';
 
@@ -29,6 +30,43 @@ export const selectComposeQuotePolicy = createAppSelector(
       return 'nobody';
     }
     return quotePolicy ?? defaultQuotePolicy;
+  },
+);
+
+/**
+ * Whippy Edition: the visibility a private reply goes back to, picked as when
+ * the reply was started. Null when it has to stay private: the post replied to
+ * is a private message itself, or the reply has already been published.
+ */
+export const selectPrivateReplyWayBack = createAppSelector(
+  [
+    (state) =>
+      selectPlainStatus(
+        state,
+        state.compose.get('in_reply_to') as string | null,
+      )?.visibility,
+    (state) => state.compose.get('default_privacy') as StatusVisibility,
+    (state) => !!state.compose.get('id'),
+    selectComposePrivacy,
+  ],
+  (
+    parentVisibility,
+    defaultPrivacy,
+    isEditing,
+    privacy,
+  ): 'unlisted' | 'private' | null => {
+    if (
+      privacy !== 'direct' ||
+      isEditing ||
+      !parentVisibility ||
+      !['public', 'unlisted', 'private'].includes(parentVisibility)
+    ) {
+      return null;
+    }
+
+    return parentVisibility === 'private' || defaultPrivacy === 'private'
+      ? 'private'
+      : 'unlisted';
   },
 );
 
