@@ -223,6 +223,59 @@
   }
 }
 
+// The profile hover card keeps each field on one nowrap row with the value
+// pushed to the far edge, so both the label and the value get cut off and a
+// short value floats away from its label. Line the values up in a column next
+// to the labels instead, and let text wrap. Links stay on one line with an
+// ellipsis, as on the profile page.
+.layout-single-column,
+.layout-multiple-columns {
+  .hover-card .account-fields {
+    display: grid;
+
+    // Labels wrap past 100px. hover_card_account.tsx then measures the widest
+    // line and sets the variable, so a wrapped label leaves no gap beside it.
+    grid-template-columns:
+      var(--field-label-width, fit-content(100px))
+      minmax(0, 1fr);
+    gap: 4px 10px;
+
+    dl {
+      display: grid;
+      grid-template-columns: subgrid;
+      grid-column: 1 / -1;
+      align-items: start;
+
+      // The base style's own gap on the row would otherwise replace the grid's
+      // and shift the difference into the columns.
+      column-gap: inherit;
+    }
+
+    dt,
+    dd {
+      overflow-wrap: anywhere;
+      text-align: start;
+      white-space: normal;
+      word-break: keep-all;
+    }
+
+    // Same cap as the personal note further down the card.
+    dd:not(:has(a)) {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+    }
+
+    dd:has(a) {
+      white-space: nowrap;
+    }
+
+    .verified dd {
+      justify-content: flex-start;
+    }
+  }
+}
+
 // bird-ui/components/profile/_profile-badges.scss gives this pill padding,
 // then a later rule of equal specificity zeroes it for every badge inside
 // ._comp_account_list_item__badge -- fine for the transparent verified-link
