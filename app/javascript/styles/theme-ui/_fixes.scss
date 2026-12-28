@@ -171,17 +171,22 @@
   .hover-card .account-fields {
     display: grid;
 
-    // Half the card is enough for most labels to stay on one line. A label
-    // that wraps would leave its column at the full cap, and so a wide gap.
-    grid-template-columns: fit-content(50%) minmax(0, 1fr);
-    row-gap: 4px;
+    // Labels wrap past 100px. hover_card_account.tsx then measures the widest
+    // line and sets the variable, so a wrapped label leaves no gap beside it.
+    grid-template-columns:
+      var(--field-label-width, fit-content(100px))
+      minmax(0, 1fr);
+    gap: 4px 10px;
 
     dl {
       display: grid;
       grid-template-columns: subgrid;
       grid-column: 1 / -1;
       align-items: start;
-      column-gap: 10px;
+
+      // The base style's own gap on the row would otherwise replace the grid's
+      // and shift the difference into the columns.
+      column-gap: inherit;
     }
 
     dt,
