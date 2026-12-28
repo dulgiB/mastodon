@@ -27,6 +27,7 @@ import { LanguageMenuItem, LanguagePopover } from './language';
 import { selectComposePrivacy, selectComposeQuotePolicy } from './selectors';
 import { ComposeSettingRow } from './setting_row';
 import {
+  ComposeLeavePrivateReplyItem,
   ComposeSwitchToMessageItem,
   ComposeVisibilityButtonText,
   ComposeVisibilityMenuItems,
@@ -116,7 +117,13 @@ const SettingsOverview: React.FC<{
   const quotePolicy = useAppSelector(selectComposeQuotePolicy);
 
   if (privacy === 'direct') {
-    return <LanguageMenuItem onOpen={onLanguage} />;
+    return (
+      <>
+        <LanguageMenuItem onOpen={onLanguage} />
+
+        <ComposeLeavePrivateReplyItem />
+      </>
+    );
   }
 
   return (
