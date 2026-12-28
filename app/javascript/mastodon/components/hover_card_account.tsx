@@ -1,4 +1,4 @@
-import { useEffect, forwardRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, forwardRef } from 'react';
 
 import { FormattedMessage } from 'react-intl';
 
@@ -48,6 +48,33 @@ export const HoverCardAccount = forwardRef<
       dispatch(fetchAccount(accountId));
     }
   }, [dispatch, accountId, account]);
+
+  // CSS leaves a box at its full maximum width once its text wraps, which would
+  // show as a gap between the field labels and their values. Measure the widest
+  // line of the wrapped labels and fit the label column to it.
+  const fieldsRef = useRef<HTMLDivElement>(null);
+  const fields = account?.fields;
+
+  useLayoutEffect(() => {
+    const container = fieldsRef.current;
+
+    if (!container) {
+      return;
+    }
+
+    container.style.removeProperty('--field-label-width');
+
+    const range = document.createRange();
+    const widths = Array.from(container.querySelectorAll('dt'), (label) => {
+      range.selectNodeContents(label);
+      return range.getBoundingClientRect().width;
+    });
+    const width = Math.ceil(Math.max(...widths));
+
+    if (Number.isFinite(width) && width > 0) {
+      container.style.setProperty('--field-label-width', `${width}px`);
+    }
+  }, [fields, isSuspendedOrHidden]);
 
   const { familiarFollowers } = useFetchFamiliarFollowers({ accountId });
 
@@ -106,7 +133,7 @@ export const HoverCardAccount = forwardRef<
                   className='hover-card__bio'
                 />
 
-                <div className='account-fields'>
+                <div className='account-fields' ref={fieldsRef}>
                   <AccountFields
                     fields={account.fields.take(2)}
                     emojis={account.emojis}
